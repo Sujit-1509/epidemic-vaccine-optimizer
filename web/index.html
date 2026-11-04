@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EpiRoute · Outbreak response planner</title>
+<meta name="description" content="Plan vaccine allocation, delivery routes and containment for an outbreak on a real road network.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f4e8c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="topnav"><div class="site">
+  <a class="brandname" href="/" style="color:inherit">EpiRoute</a>
+  <nav><a href="#approach">Approach</a><a href="#pipeline">How it works</a><a href="#results">Results</a><a href="#algorithms">Algorithms</a><a href="#limits">Limitations</a></nav>
+  <a class="btn primary sm" href="/app">Open planner</a>
+</div></header>
+
+<section class="hero"><div class="site">
+  <div>
+    <div class="eyebrow">Outbreak response planning</div>
+    <h1>Decide where vaccines go, how they get there, and which roads to close.</h1>
+    <p>EpiRoute models an outbreak on a real road network and produces an operational plan: how many doses each district receives, the order and route of deliveries, and the lockdown boundary with the best cost-to-benefit ratio.</p>
+    <div class="cta"><a class="btn primary" href="/app">Open the planner</a><a class="btn" href="#results">See the results</a></div>
+  </div>
+  <div class="herocard">
+    <div class="cap"><span><b>Maharashtra, 16 districts</b> · forecast without intervention</span><span id="heroSeed"></span></div>
+    <div id="heromap"></div>
+    <div class="herostats"><div><b id="hs1">–</b><span>infections prevented</span></div><div><b id="hs2">–</b><span>fewer than best simple rule</span></div><div><b id="hs3">–</b><span>days to complete campaign</span></div></div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="approach"><div class="site">
+  <h2>Static ranking is not enough</h2>
+  <p class="intro">Most allocation plans rank areas by population or risk and divide the stock once. Outbreaks move and supply chains have limits, so the same dose is worth different amounts depending on where it goes and when it arrives.</p>
+  <div class="cols">
+    <div class="panel"><h3>A typical rule-based plan</h3><ul><li>Scores each area in isolation, ignoring where the virus travels next.</li><li>Treats a dose on day 3 and a dose on day 40 as equal.</li><li>Assumes doses arrive instantly, ignoring road capacity and clinic throughput.</li><li>Has no way to compare a lockdown against its cost.</li></ul></div>
+    <div class="panel" style="border-color:var(--primary)"><h3>EpiRoute</h3><ul><li>Scores doses by the infections a simulation says they prevent, with diminishing returns as coverage rises.</li><li>Models travel time, road capacity, clinic speed, and doses wasted on already-infected people.</li><li>Routes deliveries with min-cost flow so urgent areas get priority on shared roads.</li><li>Finds the lockdown boundary that minimises closure cost plus lost protection (min-cut).</li></ul></div>
+  </div>
+</div></section>
+
+<section class="sec" id="pipeline"><div class="site">
+  <h2>How it works</h2>
+  <p class="intro">Five stages, each driven by a classical algorithm implemented from scratch.</p>
+  <div class="steps">
+    <div><div class="n">1 · MODEL</div><h4>Simulate the outbreak</h4><p>SEIR dynamics in every area, coupled by travel along roads.</p><div class="tg">SEIR · graph</div></div>
+    <div><div class="n">2 · FORECAST</div><h4>Predict arrival</h4><p>Hop waves and most-probable infection paths show when each area is hit.</p><div class="tg">BFS · Dijkstra · DFS</div></div>
+    <div><div class="n">3 · OPTIMIZE</div><h4>Allocate doses</h4><p>Add the dose chunk with the best simulated gain, then refine by exchange.</p><div class="tg">CELF greedy · heap</div></div>
+    <div><div class="n">4 · ROUTE</div><h4>Schedule deliveries</h4><p>Day-by-day flow through capacity-limited roads to clinics.</p><div class="tg">Min-cost flow</div></div>
+    <div><div class="n">5 · CONTAIN</div><h4>Draw the cordon</h4><p>Cheapest road closures that separate the outbreak from everyone else.</p><div class="tg">Max-flow / min-cut</div></div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="results"><div class="site">
+  <h2>Same doses, same outbreak, fewer infections</h2>
+  <p class="intro" id="resIntro">Running the optimizer…</p>
+  <div class="panel" id="proofBox" style="max-width:880px"></div>
+  <div style="max-width:880px;margin-top:14px" id="proofNotes"></div>
+</div></section>
+
+<section class="sec" id="algorithms"><div class="site">
+  <h2>Algorithms and where they are used</h2>
+  <p class="intro">Every algorithm has a job in the pipeline, and the Algorithms tab of the planner runs each one on your data.</p>
+  <div class="panel tablewrap"><table class="t"><thead><tr><th>Algorithm</th><th>Used for</th><th>Complexity</th></tr></thead><tbody>
+    <tr><td><b>BFS, DFS</b></td><td>Infection waves, cut-off clusters, depot reachability</td><td class="mono small">O(V + E)</td></tr>
+    <tr><td><b>Dijkstra, widest path</b></td><td>Truck travel time, infection arrival forecast, route capacity</td><td class="mono small">O((V + E) log V)</td></tr>
+    <tr><td><b>Greedy with CELF lazy evaluation</b></td><td>Dose allocation by simulated gain</td><td class="mono small">(1 − 1/e) bound if submodular</td></tr>
+    <tr><td><b>Min-cost flow (successive shortest paths)</b></td><td>Delivery routing under road capacity with urgency</td><td class="mono small">O(F · V · E) per phase</td></tr>
+    <tr><td><b>Max-flow / min-cut (Edmonds–Karp)</b></td><td>Optimal lockdown boundary, bottleneck roads</td><td class="mono small">O(V · E²)</td></tr>
+    <tr><td><b>Knapsack DP, backtracking with branch-and-bound</b></td><td>Whole-area allocation, constrained plans (must-serve areas, team limits)</td><td class="mono small">O(n · W), O(2ⁿ) worst</td></tr>
+    <tr><td><b>Merge sort, recursive split</b></td><td>Priority ranking, regional vaccination zones</td><td class="mono small">O(n log n)</td></tr>
+    <tr><td><b>Vertex cover (exact and 2-approximation)</b></td><td>Surveillance checkpoint placement (NP-complete)</td><td class="mono small">O(2ⁿ · E) vs O(V + E)</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section class="sec alt" id="limits"><div class="site">
+  <h2>Limitations</h2>
+  <p class="intro">This is a decision-support model, not a forecast. District populations come from Census 2011, but the risk scores, road capacities and clinic throughput in the bundled datasets are illustrative. Before operational use, replace them with surveillance data and logistics data, and validate the outbreak model against local case counts. You can import your own network as JSON from the planner.</p>
+</div></section>
+
+<footer class="footer"><div class="site">EpiRoute · Design and Analysis of Algorithms project. Map data © OpenStreetMap contributors.</div></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/map.js"></script>
+<script src="/static/js/landing.js"></script>
+</body>
+</html>

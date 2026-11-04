@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planner · EpiRoute</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f4e8c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="l"><a class="brandname" href="/" style="color:inherit">EpiRoute<span>Outbreak response planner</span></a></div>
+    <div class="r">
+      <span class="status" id="status">Ready</span>
+      <button class="btn sm" id="importBtn">Import network</button>
+      <button class="btn sm" id="exportNet">Export network</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </header>
+  <div class="tabsbar" id="tabs">
+    <button class="tab on" data-v="overview">Overview</button>
+    <button class="tab" data-v="plan">Action plan</button>
+    <button class="tab" data-v="spread">Spread forecast</button>
+    <button class="tab" data-v="alloc">Allocation</button>
+    <button class="tab" data-v="logi">Logistics</button>
+    <button class="tab" data-v="contain">Containment</button>
+    <button class="tab" data-v="lab">Algorithms</button>
+  </div>
+  <div class="body">
+    <aside class="side">
+      <div class="side-scroll">
+        <div class="sect" style="margin-top:12px">Region</div>
+        <div class="fld"><label>Dataset</label><select id="dataset"></select></div>
+        <div id="genBox" style="display:none">
+          <div class="fld"><label>Areas <b id="v_genN">30</b></label><input type="range" id="genN" min="8" max="70" value="30"></div>
+          <div class="fld"><label>Random seed <b id="v_genSeed">1</b></label><input type="range" id="genSeed" min="1" max="50" value="1"></div>
+        </div>
+        <div class="fld"><label>Outbreak origin</label><select id="origin"></select>
+          <div class="small" style="margin-top:4px">Or click an area on the map.</div></div>
+
+        <div class="sect">Epidemic</div>
+        <div class="fld"><label>Reproduction number R₀ <b id="v_r0"></b></label><input type="range" id="r0" min="1.1" max="4" step="0.1" value="1.8"></div>
+        <div class="fld"><label>Travel between areas <b id="v_mobility"></b></label><input type="range" id="mobility" min="0" max="0.6" step="0.01" value="0.18"></div>
+        <div class="fld"><label>Planning horizon <b id="v_horizon"></b></label><input type="range" id="horizon" min="60" max="300" step="10" value="160"></div>
+
+        <div class="sect">Vaccine supply</div>
+        <div class="fld"><label>Doses available (% of population) <b id="v_budget_pct"></b></label><input type="range" id="budget_pct" min="0.02" max="0.6" step="0.01" value="0.25"></div>
+        <div class="fld"><label>Vaccine efficacy <b id="v_efficacy"></b></label><input type="range" id="efficacy" min="0.3" max="1" step="0.01" value="0.85"></div>
+        <div class="fld"><label>Coverage ceiling per area <b id="v_max_coverage"></b></label><input type="range" id="max_coverage" min="0.2" max="1" step="0.05" value="0.85"></div>
+
+        <div class="sect">Logistics</div>
+        <div class="fld"><label>Clinic throughput (% pop/day) <b id="v_admin_rate"></b></label><input type="range" id="admin_rate" min="0.003" max="0.05" step="0.001" value="0.012"></div>
+        <div class="fld"><label>Truck speed <b id="v_speed_kmpd"></b></label><input type="range" id="speed_kmpd" min="60" max="1000" step="10" value="300"></div>
+
+        <div class="sect">Containment</div>
+        <div class="fld"><label>Lockdown starts <b id="v_closure_day"></b></label><input type="range" id="closure_day" min="0" max="40" step="1" value="6"></div>
+        <div class="fld"><label>Weight on protecting areas <b id="v_protect_value"></b></label><input type="range" id="protect_value" min="0.2" max="5" step="0.1" value="1"></div>
+      </div>
+      <div class="runbar"><button class="btn primary" id="run">Run analysis</button></div>
+    </aside>
+
+    <main class="main">
+      <div id="loading"><div><div class="spinner"></div>Running epidemic model and optimizer</div></div>
+      <section class="view on" id="view-overview"></section>
+      <section class="view" id="view-plan"></section>
+      <section class="view" id="view-spread"></section>
+      <section class="view" id="view-alloc"></section>
+      <section class="view" id="view-logi"></section>
+      <section class="view" id="view-contain"></section>
+      <section class="view" id="view-lab"></section>
+    </main>
+  </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/map.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
