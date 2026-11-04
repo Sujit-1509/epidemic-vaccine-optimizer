@@ -41,6 +41,7 @@ class Network:
     roads: list[Road]
     warehouses: list[str] = field(default_factory=list)
     name: str = "Network"
+    geo: bool = False      # True when x = longitude and y = latitude (shown on a real map)
 
     def __post_init__(self) -> None:
         self.adj: dict[str, list[str]] = {a: [] for a in self.areas}
@@ -69,7 +70,8 @@ class Network:
     def from_dict(cls, data: dict) -> "Network":
         areas = {a["id"]: Area(**a) for a in data["areas"]}
         roads = [Road(**r) for r in data["roads"]]
-        return cls(areas, roads, data.get("warehouses", []), data.get("name", "Network"))
+        return cls(areas, roads, data.get("warehouses", []), data.get("name", "Network"),
+                   bool(data.get("geo", False)))
 
     @classmethod
     def from_json(cls, path: str | Path) -> "Network":
@@ -78,6 +80,7 @@ class Network:
     def to_dict(self) -> dict:
         return {
             "name": self.name,
+            "geo": self.geo,
             "warehouses": self.warehouses,
             "areas": [asdict(a) for a in self.areas.values()],
             "roads": [asdict(r) for r in self.roads],
