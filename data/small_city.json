@@ -1,5 +1,6 @@
 {
   "name": "Small City (9 areas)",
+  "geo": false,
   "warehouses": [
     "WH"
   ],

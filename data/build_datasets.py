@@ -1,4 +1,5 @@
 """Builds the three sample datasets in this folder. Run: python -m data.build_datasets"""
+import math
 from pathlib import Path
 
 from core.generator import random_network
@@ -64,7 +65,36 @@ def maharashtra() -> Network:
         R("AMR", "NAG", 155, 80), R("AHM", "SOL", 230, 40), R("NAS", "JAL", 250, 40),
         R("AKO", "NAN", 250, 30),
     ]
-    return Network({a.id: a for a in areas}, roads, ["PUN", "NAG"], "Maharashtra Districts (16)")
+    return Network({a.id: a for a in areas}, roads, ["PUN", "NAG"], "Maharashtra Districts (16)", geo=True)
+
+
+def kerala() -> Network:
+    # Populations: approx. Census 2011. Risk scores are illustrative, not measured.
+    A = Area
+    d = [
+        ("TVM", "Thiruvananthapuram", 3_301_427, 0.62, 8.52, 76.94), ("KLM", "Kollam", 2_635_375, 0.48, 8.89, 76.61),
+        ("PTA", "Pathanamthitta", 1_197_412, 0.35, 9.26, 76.79), ("ALP", "Alappuzha", 2_127_789, 0.52, 9.49, 76.34),
+        ("KTM", "Kottayam", 1_974_551, 0.45, 9.59, 76.52), ("IDK", "Idukki", 1_108_974, 0.30, 9.85, 76.97),
+        ("EKM", "Ernakulam", 3_282_388, 0.78, 9.98, 76.28), ("TSR", "Thrissur", 3_121_200, 0.58, 10.52, 76.21),
+        ("PLK", "Palakkad", 2_809_934, 0.50, 10.78, 76.65), ("MLP", "Malappuram", 4_112_920, 0.66, 11.07, 76.07),
+        ("KZH", "Kozhikode", 3_086_293, 0.72, 11.26, 75.78), ("WYD", "Wayanad", 817_420, 0.38, 11.69, 76.08),
+        ("KNR", "Kannur", 2_523_003, 0.55, 11.87, 75.37), ("KSD", "Kasaragod", 1_307_375, 0.46, 12.50, 74.99),
+    ]
+    depots = {"TVM", "EKM", "KZH"}
+    areas = [A(i, n + (" (Depot)" if i in depots else ""), p, r, 0 if i in depots else round(p * 0.2 / 1000),
+               lon, lat) for i, n, p, r, lat, lon in d]
+    by = {a.id: a for a in areas}
+    links = ["TVM-KLM", "KLM-PTA", "KLM-ALP", "PTA-KTM", "PTA-IDK", "ALP-KTM", "ALP-EKM", "KTM-EKM", "KTM-IDK",
+             "IDK-EKM", "EKM-TSR", "TSR-PLK", "TSR-MLP", "PLK-MLP", "PLK-EKM", "MLP-KZH", "KZH-WYD", "KZH-KNR",
+             "KNR-KSD", "WYD-KNR", "WYD-MLP", "TVM-PTA"]
+    roads = []
+    for l in links:
+        u, v = l.split("-")
+        a, b = by[u], by[v]
+        km = 6371 * 2 * math.asin(math.sqrt(math.sin(math.radians(b.y - a.y) / 2) ** 2 + math.cos(math.radians(a.y))
+                                           * math.cos(math.radians(b.y)) * math.sin(math.radians(b.x - a.x) / 2) ** 2))
+        roads.append(Road(u, v, round(km * 1.3), 10 + round(min(a.population, b.population) / 1e6 * 25)))
+    return Network({a.id: a for a in areas}, roads, sorted(depots), "Kerala Districts (14)", geo=True)
 
 
 def large_region() -> Network:
@@ -77,4 +107,5 @@ if __name__ == "__main__":
     small_city().to_json(HERE / "small_city.json")
     maharashtra().to_json(HERE / "maharashtra_districts.json")
     large_region().to_json(HERE / "large_region.json")
+    kerala().to_json(HERE / "kerala_districts.json")
     print("Datasets written to", HERE)

@@ -1,5 +1,6 @@
 {
   "name": "Large Region (40 areas, generated)",
+  "geo": false,
   "warehouses": [
     "A0",
     "A1"

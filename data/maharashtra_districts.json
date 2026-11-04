@@ -1,5 +1,6 @@
 {
   "name": "Maharashtra Districts (16)",
+  "geo": true,
   "warehouses": [
     "PUN",
     "NAG"

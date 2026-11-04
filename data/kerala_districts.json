@@ -1,0 +1,271 @@
+{
+  "name": "Kerala Districts (14)",
+  "geo": true,
+  "warehouses": [
+    "EKM",
+    "KZH",
+    "TVM"
+  ],
+  "areas": [
+    {
+      "id": "TVM",
+      "name": "Thiruvananthapuram (Depot)",
+      "population": 3301427,
+      "risk": 0.62,
+      "doses_required": 0,
+      "x": 76.94,
+      "y": 8.52
+    },
+    {
+      "id": "KLM",
+      "name": "Kollam",
+      "population": 2635375,
+      "risk": 0.48,
+      "doses_required": 527,
+      "x": 76.61,
+      "y": 8.89
+    },
+    {
+      "id": "PTA",
+      "name": "Pathanamthitta",
+      "population": 1197412,
+      "risk": 0.35,
+      "doses_required": 239,
+      "x": 76.79,
+      "y": 9.26
+    },
+    {
+      "id": "ALP",
+      "name": "Alappuzha",
+      "population": 2127789,
+      "risk": 0.52,
+      "doses_required": 426,
+      "x": 76.34,
+      "y": 9.49
+    },
+    {
+      "id": "KTM",
+      "name": "Kottayam",
+      "population": 1974551,
+      "risk": 0.45,
+      "doses_required": 395,
+      "x": 76.52,
+      "y": 9.59
+    },
+    {
+      "id": "IDK",
+      "name": "Idukki",
+      "population": 1108974,
+      "risk": 0.3,
+      "doses_required": 222,
+      "x": 76.97,
+      "y": 9.85
+    },
+    {
+      "id": "EKM",
+      "name": "Ernakulam (Depot)",
+      "population": 3282388,
+      "risk": 0.78,
+      "doses_required": 0,
+      "x": 76.28,
+      "y": 9.98
+    },
+    {
+      "id": "TSR",
+      "name": "Thrissur",
+      "population": 3121200,
+      "risk": 0.58,
+      "doses_required": 624,
+      "x": 76.21,
+      "y": 10.52
+    },
+    {
+      "id": "PLK",
+      "name": "Palakkad",
+      "population": 2809934,
+      "risk": 0.5,
+      "doses_required": 562,
+      "x": 76.65,
+      "y": 10.78
+    },
+    {
+      "id": "MLP",
+      "name": "Malappuram",
+      "population": 4112920,
+      "risk": 0.66,
+      "doses_required": 823,
+      "x": 76.07,
+      "y": 11.07
+    },
+    {
+      "id": "KZH",
+      "name": "Kozhikode (Depot)",
+      "population": 3086293,
+      "risk": 0.72,
+      "doses_required": 0,
+      "x": 75.78,
+      "y": 11.26
+    },
+    {
+      "id": "WYD",
+      "name": "Wayanad",
+      "population": 817420,
+      "risk": 0.38,
+      "doses_required": 163,
+      "x": 76.08,
+      "y": 11.69
+    },
+    {
+      "id": "KNR",
+      "name": "Kannur",
+      "population": 2523003,
+      "risk": 0.55,
+      "doses_required": 505,
+      "x": 75.37,
+      "y": 11.87
+    },
+    {
+      "id": "KSD",
+      "name": "Kasaragod",
+      "population": 1307375,
+      "risk": 0.46,
+      "doses_required": 261,
+      "x": 74.99,
+      "y": 12.5
+    }
+  ],
+  "roads": [
+    {
+      "u": "TVM",
+      "v": "KLM",
+      "distance_km": 71,
+      "capacity": 76
+    },
+    {
+      "u": "KLM",
+      "v": "PTA",
+      "distance_km": 59,
+      "capacity": 40
+    },
+    {
+      "u": "KLM",
+      "v": "ALP",
+      "distance_km": 95,
+      "capacity": 63
+    },
+    {
+      "u": "PTA",
+      "v": "KTM",
+      "distance_km": 61,
+      "capacity": 40
+    },
+    {
+      "u": "PTA",
+      "v": "IDK",
+      "distance_km": 89,
+      "capacity": 38
+    },
+    {
+      "u": "ALP",
+      "v": "KTM",
+      "distance_km": 29,
+      "capacity": 59
+    },
+    {
+      "u": "ALP",
+      "v": "EKM",
+      "distance_km": 71,
+      "capacity": 63
+    },
+    {
+      "u": "KTM",
+      "v": "EKM",
+      "distance_km": 66,
+      "capacity": 59
+    },
+    {
+      "u": "KTM",
+      "v": "IDK",
+      "distance_km": 74,
+      "capacity": 38
+    },
+    {
+      "u": "IDK",
+      "v": "EKM",
+      "distance_km": 100,
+      "capacity": 38
+    },
+    {
+      "u": "EKM",
+      "v": "TSR",
+      "distance_km": 79,
+      "capacity": 88
+    },
+    {
+      "u": "TSR",
+      "v": "PLK",
+      "distance_km": 73,
+      "capacity": 80
+    },
+    {
+      "u": "TSR",
+      "v": "MLP",
+      "distance_km": 82,
+      "capacity": 88
+    },
+    {
+      "u": "PLK",
+      "v": "MLP",
+      "distance_km": 92,
+      "capacity": 80
+    },
+    {
+      "u": "PLK",
+      "v": "EKM",
+      "distance_km": 127,
+      "capacity": 80
+    },
+    {
+      "u": "MLP",
+      "v": "KZH",
+      "distance_km": 49,
+      "capacity": 87
+    },
+    {
+      "u": "KZH",
+      "v": "WYD",
+      "distance_km": 75,
+      "capacity": 30
+    },
+    {
+      "u": "KZH",
+      "v": "KNR",
+      "distance_km": 106,
+      "capacity": 73
+    },
+    {
+      "u": "KNR",
+      "v": "KSD",
+      "distance_km": 106,
+      "capacity": 43
+    },
+    {
+      "u": "WYD",
+      "v": "KNR",
+      "distance_km": 104,
+      "capacity": 30
+    },
+    {
+      "u": "WYD",
+      "v": "MLP",
+      "distance_km": 90,
+      "capacity": 30
+    },
+    {
+      "u": "TVM",
+      "v": "PTA",
+      "distance_km": 109,
+      "capacity": 40
+    }
+  ]
+}
