@@ -79,7 +79,8 @@ def build_model(net: Network, sc: Scenario) -> EpiModel:
     I0 = np.zeros(len(ids))
     for s in sc.seeds:
         if s in idx:
-            I0[idx[s]] = max(25.0, sc.seed_fraction * pop[idx[s]])
+            # at least 25 people so the outbreak can take off, but never more than live there
+            I0[idx[s]] = min(pop[idx[s]], max(25.0, sc.seed_fraction * pop[idx[s]]))
     return EpiModel(ids, idx, pop, beta, sigma, gamma, M, local, I0, sc, net)
 
 

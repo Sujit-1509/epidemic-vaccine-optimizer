@@ -46,12 +46,19 @@ def run(payload: dict = Body(default={})):
 
 @app.post("/api/lab")
 def lab(payload: dict = Body(default={})):
-    return service.lab(_network(payload), payload.get("lab") or {})
+    net = _network(payload)
+    try:
+        return service.lab(net, payload.get("lab") or {})
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.post("/api/benchmark")
 def benchmark(payload: dict = Body(default={})):
-    return service.benchmark(payload.get("sizes"))
+    try:
+        return service.benchmark(payload.get("sizes"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 # HEAD is allowed so uptime checks and `curl -I` get 200 instead of 405
