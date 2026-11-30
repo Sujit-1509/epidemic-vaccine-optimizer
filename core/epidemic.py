@@ -84,10 +84,18 @@ def build_model(net: Network, sc: Scenario) -> EpiModel:
     return EpiModel(ids, idx, pop, beta, sigma, gamma, M, local, I0, sc, net)
 
 
+def _whole(x: np.ndarray) -> np.ndarray:
+    """People counts for binomial draws."""
+    return np.maximum(np.rint(x), 0).astype(np.int64)
+
+
 def simulate(model: EpiModel, T: int, targets: np.ndarray | None = None,
              start: np.ndarray | None = None, rate: np.ndarray | None = None,
              schedule: np.ndarray | None = None, record: bool = False,
-             closure: tuple[int, EpiModel] | None = None) -> dict:
+             closure: tuple[int, EpiModel] | None = None,
+             params: dict | None = None, rng: np.random.Generator | None = None,
+             efficacy: float | None = None, boosters: list[tuple[np.ndarray, float]] | None = None,
+             track: bool = False) -> dict:
     """Run T days. Vaccination comes either from
 
     * a ramp: `targets` (B,V people) given out at `rate` (V,) people/day from day `start` (V,), or
@@ -95,13 +103,24 @@ def simulate(model: EpiModel, T: int, targets: np.ndarray | None = None,
 
     `closure=(day, closed_model)` switches to the model with closed roads on that day.
     Returns final cumulative infections (B,) and, if record, daily histories (B must be 1).
+
+    Optional extras (all off by default, so the deterministic results do not change):
+    * params  - per-run overrides for a batch of B parameter draws (Monte Carlo):
+                "beta" (B,V), "p_e" (B,1), "p_r" (B,1), "I0" (B,V)
+    * rng     - draw every transition from a binomial instead of using its expected value
+                (demographic noise; matters most while case numbers are small)
+    * efficacy, boosters - two-dose vaccines: `schedule` holds first doses at `efficacy`, and each
+                (schedule2, extra_efficacy) in `boosters` adds protection on the second-dose day
+    * track   - also return the daily totals over all areas for every run in the batch
     """
     V = len(model.ids)
+    P = params or {}
     if targets is None:
-        targets = np.zeros((1, V))
+        batch = next((len(v) for v in P.values() if np.ndim(v) == 2), 1)
+        targets = np.zeros((batch, V))
     B = targets.shape[0]
     N = model.pop[None, :]
-    I = np.repeat(model.I0[None, :], B, axis=0)
+    I = np.array(P["I0"], dtype=float) if "I0" in P else np.repeat(model.I0[None, :], B, axis=0)
     S = N - I
     E = np.zeros((B, V))
     R = np.zeros((B, V))
@@ -110,11 +129,23 @@ def simulate(model: EpiModel, T: int, targets: np.ndarray | None = None,
     wasted = np.zeros(B)
     given = np.zeros(B)
     remaining = targets.copy()
-    eff = model.scenario.efficacy
-    p_e = 1.0 - np.exp(-model.sigma)
-    p_r = 1.0 - np.exp(-model.gamma)
+    eff = model.scenario.efficacy if efficacy is None else efficacy
+    beta = P.get("beta", model.beta[None, :])
+    p_e = P.get("p_e", 1.0 - np.exp(-model.sigma))
+    p_r = P.get("p_r", 1.0 - np.exp(-model.gamma))
     cur = model
     hist = {"I": [], "E": [], "V": [], "cum": [], "new": []} if record else None
+    totals = {"I": [], "new": [], "V": []} if track else None
+
+    def vaccinate(dose: np.ndarray, efficacy_now: float) -> None:
+        nonlocal S, Vc, wasted, given
+        elig = S + E + R + 1e-9                      # doses also land on already-exposed/immune people
+        to_s = dose * S / elig
+        moved = np.minimum(S, to_s * efficacy_now)
+        S = S - moved
+        Vc = Vc + moved
+        wasted += (dose - to_s).sum(axis=1)
+        given += dose.sum(axis=1)
 
     for day in range(T):
         if closure is not None and day == closure[0]:
@@ -129,19 +160,24 @@ def simulate(model: EpiModel, T: int, targets: np.ndarray | None = None,
             dose = np.where(active, np.minimum(remaining, rate[None, :]), 0.0)
             remaining = remaining - dose
         if dose is not None and np.any(dose > 0):
-            elig = S + E + R + 1e-9                  # doses also land on already-exposed/immune people
-            to_s = dose * S / elig
-            moved = np.minimum(S, to_s * eff)
-            S = S - moved
-            Vc = Vc + moved
-            wasted += (dose - to_s).sum(axis=1)
-            given += dose.sum(axis=1)
+            vaccinate(dose, eff)
+        for sched2, extra in boosters or ():
+            # second doses: approximation - boosted people are as likely to still be susceptible
+            # as anyone else in the area, so the extra protection lands on the same S share
+            if day < len(sched2) and np.any(sched2[day] > 0):
+                vaccinate(np.repeat(sched2[day][None, :], B, axis=0), extra)
         # ---- transmission ----
         p = I / N
         force = cur.local[None, :] * p + p @ cur.M.T
-        newE = S * (1.0 - np.exp(-cur.beta[None, :] * force))
-        newI = E * p_e
-        newR = I * p_r
+        p_inf = 1.0 - np.exp(-beta * force)
+        if rng is None:
+            newE = S * p_inf
+            newI = E * p_e
+            newR = I * p_r
+        else:
+            newE = rng.binomial(_whole(S), np.clip(p_inf, 0, 1)).astype(float)
+            newI = rng.binomial(_whole(E), np.broadcast_to(p_e, E.shape)).astype(float)
+            newR = rng.binomial(_whole(I), np.broadcast_to(p_r, I.shape)).astype(float)
         S = S - newE
         E = E + newE - newI
         I = I + newI - newR
@@ -153,9 +189,15 @@ def simulate(model: EpiModel, T: int, targets: np.ndarray | None = None,
             hist["V"].append(Vc[0].copy())
             hist["cum"].append(cum[0].copy())
             hist["new"].append(newE[0].copy())
+        if track:
+            totals["I"].append(I.sum(axis=1))
+            totals["new"].append(newE.sum(axis=1))
+            totals["V"].append(Vc.sum(axis=1))
     out = {"infections": cum.sum(axis=1), "cum_area": cum, "wasted": wasted, "given": given}
     if record:
         out["hist"] = {k: np.array(v) for k, v in hist.items()}
+    if track:
+        out["totals"] = {k: np.array(v) for k, v in totals.items()}    # (T, B)
     return out
 
 

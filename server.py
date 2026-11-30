@@ -7,7 +7,7 @@ from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from core import service
+from core import model_lab, service
 from core.scenario import Scenario
 from core.trace import build_trace
 
@@ -43,6 +43,31 @@ def run(payload: dict = Body(default={})):
     except (TypeError, ValueError) as e:
         raise HTTPException(400, f"Bad scenario: {e}")
     return service.run(net, sc)
+
+
+def _scenario(payload: dict) -> Scenario:
+    try:
+        return Scenario.from_dict(payload.get("scenario"))
+    except (TypeError, ValueError) as e:
+        raise HTTPException(400, f"Bad scenario: {e}")
+
+
+@app.post("/api/model")
+def model(payload: dict = Body(default={})):
+    net, sc = _network(payload), _scenario(payload)
+    try:
+        return model_lab.analyse(net, sc, payload.get("model") or {})
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/calibrate")
+def calibrate(payload: dict = Body(default={})):
+    net, sc = _network(payload), _scenario(payload)
+    try:
+        return model_lab.calibrate(net, sc, payload)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.post("/api/lab")

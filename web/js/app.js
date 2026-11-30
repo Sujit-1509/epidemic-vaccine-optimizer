@@ -63,7 +63,7 @@ async function run() {
 }
 function renderAll() { if (S.data) renderView(S.view); }
 function renderView(v) {
-  ({ overview: renderOverview, plan: renderPlan, spread: renderSpread, alloc: renderAlloc, logi: renderLogi, contain: renderContain, lab: renderLab, viz: renderViz })[v]();
+  ({ overview: renderOverview, plan: renderPlan, spread: renderSpread, alloc: renderAlloc, logi: renderLogi, contain: renderContain, lab: renderLab, risk: renderRisk, viz: renderViz })[v]();
 }
 function showView(v) {
   S.view = v; stop(); vizStop();
