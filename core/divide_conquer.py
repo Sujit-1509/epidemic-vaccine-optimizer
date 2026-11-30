@@ -32,9 +32,11 @@ def merge_sort(items: list[T], key: Callable[[T], float] = lambda x: x,
         while i < len(left) and j < len(right):
             comparisons += 1
             if before(left[i], right[j]):
-                merged.append(left[i]); i += 1
+                merged.append(left[i])
+                i += 1
             else:
-                merged.append(right[j]); j += 1
+                merged.append(right[j])
+                j += 1
         merged.extend(left[i:])
         merged.extend(right[j:])
         return merged

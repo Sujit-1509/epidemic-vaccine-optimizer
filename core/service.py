@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import math
-import random
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +26,8 @@ from .traversal import bfs_levels, dfs_components, dfs_reachable
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 MAX_AREAS = 80
+MAX_ROADS = 4 * MAX_AREAS
+MAX_LAB_SUPPLY = 100_000     # caps the knapsack DP table at about (n+1) x 100k cells
 
 POLICIES = [
     ("none", "No vaccination", "Baseline: the epidemic runs unchecked."),
@@ -74,7 +75,31 @@ def network_from_payload(payload: dict) -> Network:
         raise ValueError(f"Networks are limited to {MAX_AREAS} areas")
     if len(net.areas) < 2:
         raise ValueError("A network needs at least two areas")
+    if len(net.roads) > MAX_ROADS:
+        raise ValueError(f"Networks are limited to {MAX_ROADS} roads")
+    validate_network(net)
     return net
+
+
+def _number(value, what: str, lo: float, hi: float = math.inf, lo_open: bool = False) -> None:
+    ok = isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    if ok:
+        ok = (value > lo if lo_open else value >= lo) and value <= hi
+    if not ok:
+        bound = f"{'>' if lo_open else '>='} {lo:g}" + (f" and <= {hi:g}" if math.isfinite(hi) else "")
+        raise ValueError(f"{what} must be a number {bound} (got {value!r})")
+
+
+def validate_network(net: Network) -> None:
+    """Reject values the algorithms cannot handle: a negative road length is a negative cycle
+    (Dijkstra and min-cost flow would never finish), and a zero population divides by zero."""
+    for a in net.areas.values():
+        _number(a.population, f"Area {a.id}: population", 0, lo_open=True)
+        _number(a.risk, f"Area {a.id}: risk", 0, 1)
+        _number(a.doses_required, f"Area {a.id}: doses_required", 0)
+    for r in net.roads:
+        _number(r.distance_km, f"Road {r.u}-{r.v}: distance_km", 0)
+        _number(r.capacity, f"Road {r.u}-{r.v}: capacity", 0)
 
 
 def network_view(net: Network) -> dict:
@@ -102,13 +127,13 @@ def run(net: Network, sc: Scenario) -> dict:
     results, opt_info = {}, None
     for pid, name, tagline in POLICIES:
         if pid == "none":
-            alloc, urg, log = np.zeros(len(ids)), np.zeros(len(ids)), []
+            alloc, urg = np.zeros(len(ids)), np.zeros(len(ids))
         elif pid == "optimized":
             opt_info = optimize(model, prof, T)
-            alloc, urg, log = opt_info["alloc"], opt_info["urgency"], opt_info["log"]
+            alloc, urg = opt_info["alloc"], opt_info["urgency"]
         else:
             b = baseline_policy(pid, model, prof["depots"])
-            alloc, urg, log = b["alloc"], b["urgency"], b["log"]
+            alloc, urg = b["alloc"], b["urgency"]
         targets = {ids[i]: float(v) for i, v in enumerate(alloc) if v > 1e-9}
         urgency = {ids[i]: float(v) for i, v in enumerate(urg)}
         camp = plan_campaign(net, sc, targets, urgency, T, prof)
@@ -246,7 +271,8 @@ def _insights(net, sc, policies, areas, cut, prof, containment) -> list[dict]:
     sat = by["optimized"]["campaign"]["saturated"]
     if sat:
         u, v = sat[0]
-        nm = lambda i: net.areas[i].name
+        def nm(i: str) -> str:
+            return net.areas[i].name
         out.append({"kind": "warn", "title": "Logistics bottleneck",
                     "text": f"The road {nm(u)} - {nm(v)} runs at full capacity from day 0. {len(sat)} road(s) are saturated, so widening them speeds the campaign more than adding doses."})
     unreach = [a["name"] for a in areas if a["lag_days"] is None]
@@ -264,11 +290,18 @@ def _insights(net, sc, policies, areas, cut, prof, containment) -> list[dict]:
 # ------------------------------------------------------------------ algorithm lab
 def lab(net: Network, params: dict) -> dict:
     seed = params.get("seed") or default_seed(net)
+    if seed not in net.areas:
+        raise ValueError(f"Unknown seed area {seed!r}")
     items = items_from_network(net)
     total_need = sum(i.weight for i in items)
-    supply = int(params.get("supply") or max(1, round(total_need * float(params.get("supply_ratio", 0.4)))))
-    thr = float(params.get("must_risk", 0.8))
-    max_areas = params.get("max_areas")
+    try:
+        supply = int(params.get("supply") or round(total_need * float(params.get("supply_ratio", 0.4))))
+        thr = float(params.get("must_risk", 0.8))
+        max_areas = int(params["max_areas"]) if params.get("max_areas") else None
+    except (TypeError, ValueError):
+        raise ValueError("supply, supply_ratio, must_risk and max_areas must be numbers")
+    # DP time and memory grow with the supply, so keep it within what can actually be used
+    supply = max(1, min(supply, max(1, total_need), MAX_LAB_SUPPLY))
     must = {a.id for a in net.demand_areas() if a.risk >= thr and a.doses_required > 0}
     alloc = []
     g01, ms = timed(greedy_01, items, supply)
@@ -278,7 +311,7 @@ def lab(net: Network, params: dict) -> dict:
     dp, ms = timed(knapsack_dp, items, supply)
     alloc.append(_alloc_row(dp, ms, "O(n * W)", "Exact best whole-area plan (pseudo-polynomial in the supply W)."))
     if len(items) <= 28:
-        bt, ms = timed(backtracking_allocate, items, supply, must, int(max_areas) if max_areas else None)
+        bt, ms = timed(backtracking_allocate, items, supply, must, max_areas)
         row = _alloc_row(bt, ms, "O(2^n) worst", f"Exact under constraints: must cover {len(must)} area(s) with risk >= {thr:.2f}"
                          + (f", at most {max_areas} teams." if max_areas else "."))
         row["feasible"] = bt.feasible
@@ -316,6 +349,10 @@ def _alloc_row(res, ms: float, complexity: str, note: str) -> dict:
 
 
 def benchmark(sizes: list[int] | None = None) -> dict:
-    sizes = [int(s) for s in (sizes or [10, 20, 40, 80]) if 3 <= int(s) <= 160][:6]
+    try:
+        sizes = [int(s) for s in (sizes or [10, 20, 40, 80])]
+    except (TypeError, ValueError):
+        raise ValueError("sizes must be a list of whole numbers")
+    sizes = [s for s in sizes if 3 <= s <= 160][:6]
     return {"rows": bench.run_benchmark(sizes, repeats=2), "complexity": bench.COMPLEXITY,
             "vertex_cover": bench.vertex_cover_scaling(list(range(4, 17, 2)))}

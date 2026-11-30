@@ -56,11 +56,14 @@ def plan_campaign(net: Network, sc: Scenario, targets: dict[str, float],
     index = {a: i for i, a in enumerate(ids)}
     rem = {a: float(v) for a, v in targets.items() if v > 1e-9 and prof["lag"].get(a) is not None}
     stock = sum(targets.values())
-    dispatch = {w: sum(r.capacity for r in net.roads if w in (r.u, r.v)) for w in prof["depots"]}
+    # outbound road capacity plus the depot's own clinic rate: local doses don't use a road
+    dispatch = {w: sum(r.capacity for r in net.roads if w in (r.u, r.v)) + prof["admin"][w]
+                for w in prof["depots"]}
     dmax = max([r.distance_km for r in net.roads] + [1.0])
 
     schedule = np.zeros((T, len(ids)))             # people vaccinated per day
     phases, first_day, last_day = [], {}, {}
+    late: dict[str, float] = {}                   # dispatched but arriving after day T-1
     day = 0
     while day < T and rem and stock > 1e-9:
         mcf = MinCostFlow()
@@ -102,8 +105,10 @@ def plan_campaign(net: Network, sc: Scenario, targets: dict[str, float],
                 t_arr = day + k + prof["lag"][a]
                 if t_arr < T:
                     schedule[t_arr, index[a]] += give * 1000.0
-                first_day.setdefault(a, t_arr)
-                last_day[a] = t_arr
+                    first_day.setdefault(a, t_arr)
+                    last_day[a] = t_arr
+                else:
+                    late[a] = late.get(a, 0.0) + give
                 left -= give
             rem[a] -= amount
             if rem[a] <= 1e-9:
@@ -120,5 +125,6 @@ def plan_campaign(net: Network, sc: Scenario, targets: dict[str, float],
             if fl["flow"] >= fl["capacity"] - 1e-6:
                 saturated.append([fl["from"], fl["to"]])
     return {"schedule": schedule, "phases": phases, "first_day": first_day, "last_day": last_day,
-            "undelivered": {a: round(v, 3) for a, v in rem.items()}, "saturated": saturated,
+            "undelivered": {a: round(rem.get(a, 0.0) + late.get(a, 0.0), 3) for a in {*rem, *late}},
+            "saturated": saturated,
             "unspent": max(0.0, stock), "profile": prof}

@@ -88,8 +88,8 @@ def kerala() -> Network:
              "IDK-EKM", "EKM-TSR", "TSR-PLK", "TSR-MLP", "PLK-MLP", "PLK-EKM", "MLP-KZH", "KZH-WYD", "KZH-KNR",
              "KNR-KSD", "WYD-KNR", "WYD-MLP", "TVM-PTA"]
     roads = []
-    for l in links:
-        u, v = l.split("-")
+    for link in links:
+        u, v = link.split("-")
         a, b = by[u], by[v]
         km = 6371 * 2 * math.asin(math.sqrt(math.sin(math.radians(b.y - a.y) / 2) ** 2 + math.cos(math.radians(a.y))
                                            * math.cos(math.radians(b.y)) * math.sin(math.radians(b.x - a.x) / 2) ** 2))

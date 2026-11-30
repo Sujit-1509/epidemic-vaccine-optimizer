@@ -1,5 +1,7 @@
 # EpiRoute: Epidemic Containment & Vaccine Logistics Optimizer
 
+[![CI](https://github.com/Sujit-1509/epidemic-vaccine-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/Sujit-1509/epidemic-vaccine-optimizer/actions/workflows/ci.yml)
+
 A Design and Analysis of Algorithms (DAA) project. An outbreak spreads along a road network; vaccines
 travel along the same roads under capacity limits. EpiRoute simulates the outbreak, decides where each dose
 prevents the most infections, routes the doses through the roads, and finds the cheapest lockdown boundary.
@@ -9,12 +11,27 @@ All algorithms are implemented by hand in `core/` (numpy is used only for array 
 
 ## Run
 
+Requires Python 3.11 or newer.
+
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # app + test/lint tools (requirements.txt alone is enough to run the app)
 python server.py              # landing page http://127.0.0.1:8000  ·  dashboard http://127.0.0.1:8000/app
-python -m pytest tests -p no:randomly
+python -m pytest              # tests
+ruff check .                  # lint
 python -m core.benchmark      # timing table in the terminal
 ```
+
+Or with Docker:
+
+```bash
+docker build -t epiroute .
+docker run -p 8000:8000 epiroute
+```
+
+## Contributing
+
+`main` is protected: open a pull request from a branch, and it can be merged once the CI checks (lint, tests on
+Python 3.11 and 3.13, Docker build) pass. Run `ruff check .` and `python -m pytest` locally first.
 
 ## What it does (and why it is more than a static ranking)
 

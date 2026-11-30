@@ -31,6 +31,13 @@ class Scenario:
         return s
 
     def validate(self) -> None:
+        # a bare string is one area id; iterating it would split "AB" into seeds A and B
+        if self.seeds is None:
+            self.seeds = []
+        elif isinstance(self.seeds, str):
+            self.seeds = [self.seeds]
+        if not isinstance(self.seeds, list) or not all(isinstance(s, str) for s in self.seeds):
+            raise ValueError("seeds must be a list of area ids")
         def clamp(name: str, lo: float, hi: float) -> None:
             setattr(self, name, min(hi, max(lo, float(getattr(self, name)))))
         clamp("r0", 0.5, 8)

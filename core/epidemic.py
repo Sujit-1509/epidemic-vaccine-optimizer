@@ -79,7 +79,8 @@ def build_model(net: Network, sc: Scenario) -> EpiModel:
     I0 = np.zeros(len(ids))
     for s in sc.seeds:
         if s in idx:
-            I0[idx[s]] = max(25.0, sc.seed_fraction * pop[idx[s]])
+            # at least 25 people so the outbreak can take off, but never more than live there
+            I0[idx[s]] = min(pop[idx[s]], max(25.0, sc.seed_fraction * pop[idx[s]]))
     return EpiModel(ids, idx, pop, beta, sigma, gamma, M, local, I0, sc, net)
 
 
@@ -147,8 +148,10 @@ def simulate(model: EpiModel, T: int, targets: np.ndarray | None = None,
         R = R + newR
         cum = cum + newE
         if record:
-            hist["I"].append(I[0].copy()); hist["E"].append(E[0].copy())
-            hist["V"].append(Vc[0].copy()); hist["cum"].append(cum[0].copy())
+            hist["I"].append(I[0].copy())
+            hist["E"].append(E[0].copy())
+            hist["V"].append(Vc[0].copy())
+            hist["cum"].append(cum[0].copy())
             hist["new"].append(newE[0].copy())
     out = {"infections": cum.sum(axis=1), "cum_area": cum, "wasted": wasted, "given": given}
     if record:

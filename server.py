@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from core import service
@@ -46,22 +46,40 @@ def run(payload: dict = Body(default={})):
 
 @app.post("/api/lab")
 def lab(payload: dict = Body(default={})):
-    return service.lab(_network(payload), payload.get("lab") or {})
+    net = _network(payload)
+    try:
+        return service.lab(net, payload.get("lab") or {})
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.post("/api/benchmark")
 def benchmark(payload: dict = Body(default={})):
-    return service.benchmark(payload.get("sizes"))
+    try:
+        return service.benchmark(payload.get("sizes"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
-@app.get("/")
+# HEAD is allowed so uptime checks and `curl -I` get 200 instead of 405
+@app.api_route("/", methods=["GET", "HEAD"])
 def landing():
     return FileResponse(WEB / "index.html")
 
 
-@app.get("/app")
+@app.api_route("/app", methods=["GET", "HEAD"])
 def dashboard():
     return FileResponse(WEB / "app.html")
+
+
+# browsers request /favicon.ico on their own; serve the same icon the pages embed
+FAVICON = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+           "<rect width='32' height='32' rx='6' fill='#1f4e8c'/></svg>")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(FAVICON, media_type="image/svg+xml")
 
 
 app.mount("/static", StaticFiles(directory=WEB), name="static")
@@ -81,5 +99,8 @@ async def unhandled(_, exc: Exception):
 
 
 if __name__ == "__main__":
+    import os
+
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    # HOST=0.0.0.0 is needed inside Docker; the default keeps the server private to this machine
+    uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8000")))
