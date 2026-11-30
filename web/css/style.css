@@ -166,3 +166,16 @@ section.sec.alt{background:var(--surface)}
 @media(max-width:900px){.hero .site,.cols{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.steps>div{border-right:0;border-bottom:1px solid var(--line)}.topnav nav{display:none}.hero h1{font-size:32px}}
 
 .leaflet-tile-pane{filter:grayscale(.9) contrast(.92) brightness(1.06)}
+
+/* algorithm visualizer */
+.vizbar{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.vizcap{margin-top:10px;font-size:13.5px;color:var(--text);min-height:40px;line-height:1.5}
+.vizsvg{display:block;max-height:560px}
+.vizname{font-size:10.5px;fill:var(--text-2);text-anchor:middle;pointer-events:none}
+.vizlab{font-size:11px;font-weight:700;fill:var(--text);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.vizlegend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:var(--text-2)}
+.swatch{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.viztable td,.viztable th{padding:4px 6px;font-size:12px;white-space:nowrap}
+.viztable td.vizcur{background:#f6c58f;font-weight:700}
+.viztable td.vizfrom{background:#d9e6f5}
+.viztable tr.vizchosen td:first-child{background:#dcefe0}
