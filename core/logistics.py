@@ -10,6 +10,11 @@ so doses go to the most urgent areas first while every road respects its capacit
 rates stay valid until some area is complete or the stock is exhausted, so the campaign is
 simulated as a short list of constant-rate phases instead of re-solving every day.
 Doses reach an area after a travel lag computed with Dijkstra from the depots.
+
+Optional manufacturer level: with `production` set (units/day), only `initial_stock` is in the
+depots on day 0 and the factory adds `production` per day. While stock is on hand the depots
+ship as fast as the roads allow; once it runs out, SRC -> MFG caps the total at the production
+rate, so a phase can also end when the stock on hand is used up.
 """
 from __future__ import annotations
 
@@ -49,13 +54,16 @@ def delivery_profile(net: Network, sc: Scenario) -> dict:
 
 
 def plan_campaign(net: Network, sc: Scenario, targets: dict[str, float],
-                  urgency: dict[str, float], T: int, profile: dict | None = None) -> dict:
-    """targets: units (1,000 doses) per area; urgency in [0, 1], higher is served first."""
+                  urgency: dict[str, float], T: int, profile: dict | None = None,
+                  production: float | None = None, initial_stock: float = 0.0) -> dict:
+    """targets: units (1,000 doses) per area; urgency in [0, 1], higher is served first.
+    production: units/day the factory makes (None = the whole stock is in the depots on day 0)."""
     prof = profile or delivery_profile(net, sc)
     ids = list(net.areas)
     index = {a: i for i, a in enumerate(ids)}
     rem = {a: float(v) for a, v in targets.items() if v > 1e-9 and prof["lag"].get(a) is not None}
     stock = sum(targets.values())
+    on_hand = stock if production is None else min(stock, max(0.0, initial_stock))
     # outbound road capacity plus the depot's own clinic rate: local doses don't use a road
     dispatch = {w: sum(r.capacity for r in net.roads if w in (r.u, r.v)) + prof["admin"][w]
                 for w in prof["depots"]}
@@ -65,10 +73,15 @@ def plan_campaign(net: Network, sc: Scenario, targets: dict[str, float],
     phases, first_day, last_day = [], {}, {}
     late: dict[str, float] = {}                   # dispatched but arriving after day T-1
     day = 0
-    while day < T and rem and stock > 1e-9:
+    def solve_phase(total_cap: float | None):
+        """One min-cost flow; total_cap limits all shipments together (factory output)."""
         mcf = MinCostFlow()
+        src = "SRC"
+        if total_cap is not None:
+            src = "MFG"
+            mcf.add_edge("SRC", "MFG", min(total_cap, stock), 0.0)
         for w, cap in dispatch.items():
-            mcf.add_edge("SRC", w, min(cap, stock), 0.0)
+            mcf.add_edge(src, w, min(cap, stock), 0.0)
         road_arcs = []
         for r in net.roads:
             c = r.distance_km / dmax
@@ -80,10 +93,26 @@ def plan_campaign(net: Network, sc: Scenario, targets: dict[str, float],
             sink_arcs[a] = mcf.add_edge(a, "SNK", cap, -(BASE_REWARD + URGENCY_SCALE * urgency.get(a, 0.0)))
         res = mcf.solve("SRC", "SNK")
         rates = {a: mcf.flow_on(e) for a, e in sink_arcs.items() if mcf.flow_on(e) > 1e-9}
+        return mcf, res, road_arcs, rates
+
+    while day < T and rem and stock > 1e-9:
+        # with a factory: ship freely while the depots hold stock, else only what is made each day
+        cap_now = None if production is None or on_hand > 1e-9 else production
+        mcf, res, road_arcs, rates = solve_phase(cap_now)
         if not rates:
             break
         total_rate = sum(rates.values())
         span = min(min(rem[a] / f for a, f in rates.items()), stock / total_rate)
+        if cap_now is None and production is not None and total_rate > production:
+            dry = on_hand / (total_rate - production)                 # days until the depots run dry
+            if dry < 1:                                              # not even one full day left:
+                mcf, res, road_arcs, rates = solve_phase(on_hand + production)   # ship today's supply
+                if not rates:
+                    break
+                total_rate = sum(rates.values())
+                span = min(min(rem[a] / f for a, f in rates.items()), stock / total_rate, 1.0)
+            else:
+                span = min(span, dry)
         d = max(1, int(math.floor(span + 1e-9)))
         d = min(d, T - day)
         edge_flow = []
@@ -114,6 +143,8 @@ def plan_campaign(net: Network, sc: Scenario, targets: dict[str, float],
             if rem[a] <= 1e-9:
                 del rem[a]
         stock -= sum(delivered.values())
+        if production is not None:
+            on_hand = min(stock, max(0.0, on_hand + production * d - sum(delivered.values())))
         phases.append({"start": day, "days": d, "flows": edge_flow,
                        "rates": {a: round(f, 3) for a, f in rates.items()},
                        "augmentations": res["augmentations"]})

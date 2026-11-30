@@ -116,17 +116,17 @@ def _r(arr, nd=4):
 
 
 # ------------------------------------------------------------------ main run
-def run(net: Network, sc: Scenario) -> dict:
-    ids = list(net.areas)
+def prepare(net: Network, sc: Scenario) -> tuple:
+    """Outbreak model and delivery profile shared by every analysis of one scenario."""
     sc.seeds = [s for s in sc.seeds if s in net.areas] or [default_seed(net)]
-    T = sc.horizon
-    model = build_model(net, sc)
-    prof = delivery_profile(net, sc)
-    pop = model.pop
-    stride = max(1, math.ceil(T / 80))
+    return build_model(net, sc), delivery_profile(net, sc)
 
+
+def policy_runs(net: Network, sc: Scenario, model, prof) -> tuple[dict, dict]:
+    """Allocate, route and simulate every policy. Returns (results by policy id, optimizer info)."""
+    ids, T = list(net.areas), sc.horizon
     results, opt_info = {}, None
-    for pid, name, tagline in POLICIES:
+    for pid, _name, _tagline in POLICIES:
         if pid == "none":
             alloc, urg = np.zeros(len(ids)), np.zeros(len(ids))
         elif pid == "optimized":
@@ -140,10 +140,19 @@ def run(net: Network, sc: Scenario) -> dict:
         camp = plan_campaign(net, sc, targets, urgency, T, prof)
         res = simulate(model, T, schedule=camp["schedule"], record=True)
         met = metrics_from(model, res)
-        h = res["hist"]
         met["doses_planned"] = float(alloc.sum())
         met["campaign_days"] = (max(camp["last_day"].values()) + 1) if camp["last_day"] else 0
-        results[pid] = {"alloc": alloc, "camp": camp, "res": res, "metrics": met}
+        results[pid] = {"alloc": alloc, "urgency": urg, "camp": camp, "res": res, "metrics": met}
+    return results, opt_info
+
+
+def run(net: Network, sc: Scenario) -> dict:
+    ids = list(net.areas)
+    T = sc.horizon
+    model, prof = prepare(net, sc)
+    pop = model.pop
+    stride = max(1, math.ceil(T / 80))
+    results, opt_info = policy_runs(net, sc, model, prof)
 
     base_inf = results["none"]["metrics"]["infections"]
     base_deaths = results["none"]["metrics"]["deaths"]
