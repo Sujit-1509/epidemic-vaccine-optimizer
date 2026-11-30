@@ -63,10 +63,10 @@ async function run() {
 }
 function renderAll() { if (S.data) renderView(S.view); }
 function renderView(v) {
-  ({ overview: renderOverview, plan: renderPlan, spread: renderSpread, alloc: renderAlloc, logi: renderLogi, contain: renderContain, lab: renderLab })[v]();
+  ({ overview: renderOverview, plan: renderPlan, spread: renderSpread, alloc: renderAlloc, logi: renderLogi, contain: renderContain, lab: renderLab, viz: renderViz })[v]();
 }
 function showView(v) {
-  S.view = v; stop();
+  S.view = v; stop(); vizStop();
   $$(".tab").forEach(t => t.classList.toggle("on", t.dataset.v === v));
   $$(".view").forEach(s => s.classList.toggle("on", s.id === "view-" + v));
   if (S.data) setTimeout(() => renderView(v), 0);
@@ -331,7 +331,7 @@ async function runLab() {
 }
 const nm2 = id => nmShort(id);
 function drawLab() {
-  const L = S.labData, out = $("#labOut"), opt = Math.max(...L.allocation.map(a => a.value)), cols = ["#b9791d", "#7a6aa6", "#1f4e8c", "#3f8a8a"];
+  const L = S.labData, out = $("#labOut"), opt = Math.max(...L.allocation.map(a => a.value)), cols = ["#b9791d", "#7a6aa6", "#1f4e8c", "#5b7f3a", "#3f8a8a"];
   out.innerHTML = `
   <div class="row r21">
     <div class="panel"><h3>Allocation algorithms</h3><div class="hint">Supply ${L.supply} of ${L.total_need} (units of 1,000 doses). Value = population × risk covered.</div>
@@ -360,6 +360,75 @@ function drawLab() {
     <div class="panel" id="vcPanel"><h3>Exact vs approximate scaling</h3><div class="hint">Run the timing benchmark to see the exponential blow-up.</div></div>
   </div>`;
   Charts.hbars($("#rankChart"), L.ranking.order.slice(0, 10).map(r => ({ label: r.name.replace(/\s*\(.*\)/, "").slice(0, 16), value: r.priority, color: "#1f4e8c" })), { labelW: 120 });
+  out.insertAdjacentHTML("beforeend", planningPanels(L));
+}
+
+/* new planning algorithms: structure, routing, hubs, teams, expiry */
+const km = v => v >= 1e9 ? "unreachable" : Fmt.full(v) + " km";
+const tags = ids => ids.length ? ids.map(a => `<span class="tag">${nm2(a)}</span>`).join("") : '<span class="small">none</span>';
+const route = ids => ids.map(nm2).join(" → ");
+const better = (a, b) => b > 0 ? `${Fmt.pct((b - a) / b, 0)} shorter` : "";
+function cmpTable(rows) {
+  return `<div class="tablewrap"><table class="t"><thead><tr><th>Method</th><th class="n">Result</th><th class="n">Time</th><th>Guarantee</th></tr></thead><tbody>
+    ${rows.filter(Boolean).map(r => `<tr><td><b>${r[0]}</b></td><td class="n">${r[1]}</td><td class="n" style="white-space:nowrap">${r[2] == null ? "–" : (+r[2]).toFixed(3) + " ms"}</td><td class="small">${r[3]}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function planningPanels(L) {
+  const st = L.structure, ro = L.routing, f = L.facility, a = L.assignment, sc = L.scheduling, tsp = ro.tsp, vrp = ro.vrp;
+  const col = st.coloring;
+  const above = (x, opt) => Fmt.pct(x / Math.max(opt, 1e-9) - 1, 0) + " above optimal";
+  return `
+  <div class="row r11">
+    <div class="panel"><h3>Weak points: bridges and articulation points (Tarjan)</h3><div class="hint">One DFS with low-link values, O(V + E). Losing any of these cuts part of the network off from the rest.</div>
+      <div class="stats" style="margin:0 0 10px">${stat("Bridge roads", st.bridges.length, "single road links")}${stat("Articulation areas", st.articulation_points.length, "single-point failures")}</div>
+      <div class="small" style="margin-bottom:6px">Bridges: ${st.bridges.length ? st.bridges.map(b => `${nm2(b[0])}–${nm2(b[1])}`).join(", ") : "none: every road has a backup route"}</div>
+      <div class="small">Articulation areas: ${st.articulation_points.length ? st.articulation_points.map(nm2).join(", ") : "none"}</div></div>
+    <div class="panel"><h3>Cold-chain backbone: minimum spanning tree</h3><div class="hint">The shortest set of roads that still connects every area: the roads to keep open during a lockdown.</div>
+      <div class="stats" style="margin:0 0 10px">${stat("Backbone", Fmt.full(st.mst.total_km) + " km", Fmt.pct(st.mst.total_km / Math.max(st.mst.all_roads_km, 1)) + " of all road km")}${stat("Roads kept", st.mst.roads.length, st.mst.components > 1 ? st.mst.components + " separate trees" : "one connected tree")}</div>
+      ${cmpTable([["Kruskal (union-find)", Fmt.full(st.mst.total_km) + " km", st.mst.kruskal_ms, "Exact, O(E log E)"], ["Prim (heap)", Fmt.full(st.mst.prim_total_km) + " km", st.mst.prim_ms, "Exact, O(E log V); must match Kruskal"]])}</div>
+  </div>
+  <div class="row r11">
+    <div class="panel"><h3>Staggered lockdowns: graph colouring</h3><div class="hint">Neighbouring areas get different rounds, so two adjacent districts are never closed at the same time.</div>
+      ${cmpTable([["DSatur greedy", col.dsatur + " rounds", col.dsatur_ms, "Heuristic, O(V²)"], ["Largest-degree-first", col.largest_first + " rounds", col.largest_first_ms, "Heuristic"],
+        col.exact ? ["Exact (backtracking)", col.exact.rounds + " rounds", col.exact.time_ms, Fmt.full(col.exact.nodes_explored) + " search nodes; NP-hard"] : ["Exact (backtracking)", "too large", null, "NP-hard; run only up to 12 areas"]])}
+      <div style="margin-top:10px">${col.rounds.map((r, i) => `<div style="margin:4px 0"><span class="badge">round ${i + 1}</span> ${tags(r)}</div>`).join("")}</div></div>
+    <div class="panel"><h3>Delivery tour: Travelling Salesman</h3><div class="hint">One truck from ${nm2(tsp.depot)} visits the ${tsp.stops.length - 1} highest-priority clinics and returns. Distances follow the roads.</div>
+      ${tsp.exact ? cmpTable([["Held–Karp DP", km(tsp.exact.length), tsp.exact.time_ms, "Exact, O(n² 2ⁿ); " + Fmt.full(tsp.exact.states) + " DP states"],
+        ["Nearest neighbour", km(tsp.nearest.length), tsp.nearest.time_ms, "No guarantee; " + above(tsp.nearest.length, tsp.exact.length)],
+        ["Nearest neighbour + 2-opt", km(tsp.two_opt.length), tsp.two_opt.time_ms, tsp.two_opt.swaps + " segment reversals; " + above(tsp.two_opt.length, tsp.exact.length)]])
+        + `<div class="small" style="margin-top:8px"><b>Optimal tour:</b> ${route(tsp.exact.tour)}</div>` : '<div class="small">Not enough reachable clinics for a tour.</div>'}</div>
+  </div>
+  <div class="row r11">
+    <div class="panel"><h3>Truck fleet: vehicle routing (Clarke–Wright savings)</h3><div class="hint">Every reachable clinic gets its doses; each truck carries up to ${Fmt.full(vrp.capacity)} units (1,000 doses). Routes are merged while the load fits.</div>
+      <div class="stats" style="margin:0 0 10px">${stat("Routes", vrp.routes.length, vrp.merges + " merges")}${stat("Total distance", km(vrp.total), better(vrp.total, vrp.round_trips) + " than one trip per clinic")}</div>
+      <div class="log"><table class="t"><thead><tr><th>Route</th><th class="n">Load</th><th class="n">Length</th></tr></thead><tbody>
+      ${vrp.routes.map((r, i) => `<tr><td class="small">${route(r)}</td><td class="n">${Fmt.full(vrp.loads[i])}</td><td class="n">${km(vrp.lengths[i])}</td></tr>`).join("")}</tbody></table></div>
+      ${vrp.unrouted.length ? `<div class="note warn" style="margin-top:10px"><b>Too big for one truck</b><p>${vrp.unrouted.map(nm2).join(", ")} need more than one truckload.</p></div>` : ""}</div>
+    <div class="panel"><h3>Medical team assignment: Hungarian method</h3><div class="hint">${a.teams.length} teams (two per depot) go to the ${a.targets.length} highest-priority districts, minimising total travel.</div>
+      ${a.hungarian ? cmpTable([["Hungarian", km(a.hungarian.cost), a.hungarian.time_ms, "Exact, O(n² m)"], ["Greedy (nearest free district)", km(a.greedy.cost), a.greedy.time_ms, a.greedy.cost > a.hungarian.cost + 1e-6 ? Fmt.pct(a.greedy.cost / a.hungarian.cost - 1, 0) + " more travel" : "Optimal here, but not in general"]])
+        + `<div class="log" style="margin-top:8px"><table class="t"><thead><tr><th>Team from</th><th>District</th><th class="n">Distance</th></tr></thead><tbody>${a.hungarian.pairs.map(p => `<tr><td>${nm2(p[0])}</td><td>${nm2(p[1])}</td><td class="n">${km(p[2])}</td></tr>`).join("")}</tbody></table></div>` : '<div class="small">No districts to assign.</div>'}</div>
+  </div>
+  <div class="row r11">
+    <div class="panel"><h3>Vaccination hubs: k-center</h3><div class="hint">Open ${f.k_center.k} hubs so the worst-served area is as close as possible to one. NP-hard; farthest-first is within 2× of optimal.</div>
+      ${cmpTable([["Farthest-first greedy", km(f.k_center.greedy.radius), f.k_center.greedy.time_ms, "2-approximation, O(k n)"],
+        f.k_center.exact ? ["Exact (all combinations)", km(f.k_center.exact.radius), f.k_center.exact.time_ms, Fmt.full(f.k_center.exact.combinations) + " combinations tried"] : ["Exact (all combinations)", "too large", null, "Skipped: too many combinations"]])}
+      <div class="small" style="margin-top:8px"><b>Greedy hubs:</b> ${tags(f.k_center.greedy.centres)}</div>
+      ${f.k_center.exact ? `<div class="small" style="margin-top:4px"><b>Optimal hubs:</b> ${tags(f.k_center.exact.centres)}</div>` : ""}</div>
+    <div class="panel"><h3>Screening checkpoints: set cover</h3><div class="hint">A checkpoint screens every area within ${km(f.set_cover.radius)} by road. Choose the fewest checkpoints that screen every area.</div>
+      ${cmpTable([["Greedy (most new areas)", f.set_cover.greedy.size + " checkpoints", f.set_cover.greedy.time_ms, "Within ×" + f.set_cover.greedy.ratio_bound + " (harmonic bound)"],
+        f.set_cover.exact ? ["Exact (brute force)", f.set_cover.exact.size + " checkpoints", f.set_cover.exact.time_ms, Fmt.full(f.set_cover.exact.subsets_checked) + " subsets; NP-hard"] : ["Exact (brute force)", "too large", null, "NP-hard; run only up to 20 sites"]])}
+      <div class="small" style="margin-top:8px"><b>Greedy checkpoints:</b> ${tags(f.set_cover.greedy.sites)}</div></div>
+  </div>
+  <div class="row r11">
+    <div class="panel"><h3>Shipping before expiry: deadline scheduling</h3><div class="hint">${sc.batches} batches, one dispatch per day, shelf life ${sc.shelf_days} days minus travel time. Value = population × risk.</div>
+      ${cmpTable([["Greedy by value (union-find slots)", Fmt.pct(sc.greedy.value / Math.max(sc.total_value, 1)) + " of value", sc.greedy.time_ms, "Optimal (matroid greedy), O(n log n)"],
+        ["Earliest deadline first", Fmt.pct(sc.edf.value / Math.max(sc.total_value, 1)) + " of value", sc.edf.time_ms, "Ships many batches, ignores value"],
+        sc.exact ? ["Exact (brute force)", Fmt.pct(sc.exact.value / Math.max(sc.total_value, 1)) + " of value", sc.exact.time_ms, "Confirms the greedy is optimal"] : null])}
+      <div class="small" style="margin-top:8px"><b>Expire under greedy:</b> ${tags(sc.greedy.expired)}</div></div>
+    <div class="panel"><h3>Which method when</h3><div class="hint">Exact methods give the best answer but explode on big inputs; approximations trade a little quality for speed.</div>
+      <div class="note"><b>Polynomial and exact</b><p>Tarjan, Kruskal, Prim, Hungarian, deadline scheduling: always use them.</p></div>
+      <div class="note warn"><b>NP-hard: exact only when small</b><p>TSP (Held–Karp), k-center, set cover, colouring: brute force or DP for a dozen items, heuristics beyond that.</p></div>
+      <div class="note win"><b>Approximation with a guarantee</b><p>k-center greedy (≤ 2×), set cover greedy (≤ ln n + 1), knapsack FPTAS (≥ 1 − ε of optimal).</p></div></div>
+  </div>`;
 }
 async function runBench() {
   const b = $("#benchRun"); b.disabled = true; b.textContent = "Benchmarking…";

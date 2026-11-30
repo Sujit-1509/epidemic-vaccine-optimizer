@@ -43,7 +43,12 @@ Python 3.11 and 3.13, Docker build) pass. Run `ruff check .` and `python -m pyte
 | Route | How do doses physically reach clinics? | Min-cost flow (successive shortest paths / SPFA) in constant-rate phases, Dijkstra travel lag, widest-path capacity | `core/logistics.py`, `core/mincost_flow.py` |
 | Contain | Which roads should close? | Max-flow / min-cut (Edmonds-Karp) with protection value vs closure cost; lockdown-timing sweep | `core/containment.py`, `core/max_flow.py` |
 | Surveillance | Where do screening checkpoints go? | Vertex cover: exact brute force vs 2-approximation (NP-complete) | `core/np_complete.py` |
-| Algorithm lab | How do the textbook algorithms compare on this data? | Greedy 0/1 and fractional, knapsack DP, backtracking + branch-and-bound, merge sort, recursive regional split, benchmark | `core/greedy.py`, `core/knapsack_dp.py`, `core/backtracking.py`, `core/divide_conquer.py`, `core/benchmark.py` |
+| Algorithm lab | How do the textbook algorithms compare on this data? | Greedy 0/1 and fractional, knapsack DP and FPTAS, backtracking + branch-and-bound, merge sort, recursive regional split, benchmark | `core/greedy.py`, `core/knapsack_dp.py`, `core/backtracking.py`, `core/divide_conquer.py`, `core/benchmark.py` |
+| Network weak points | Which single road or area cuts the network if lost? Which roads form the cheapest backbone? How to stagger lockdowns? | Tarjan bridges and articulation points, Kruskal (union-find) and Prim MST, DSatur colouring vs exact | `core/graph_structure.py` |
+| Truck routing | In what order should trucks visit clinics? | Held-Karp TSP (exact DP) vs nearest neighbour + 2-opt; Clarke-Wright vehicle routing | `core/routing.py` |
+| Hubs and checkpoints | Where should k hubs or screening checkpoints go? | k-center farthest-first (2-approx) vs exact; greedy set cover vs exact | `core/facility.py` |
+| Teams and expiry | Which team goes where? Which batches ship before they expire? | Hungarian method vs greedy; job sequencing with deadlines (union-find) vs EDF | `core/assignment.py`, `core/scheduling.py` |
+| Visualizer | How does each algorithm actually work? | Step-by-step frames from the real BFS, Dijkstra, Kruskal, max-flow and knapsack code | `core/trace.py`, `web/js/visualizer.js` |
 
 ### Key modelling ideas
 
@@ -73,7 +78,10 @@ Use **Import network** / **Export network** to load your own areas and roads as 
 - **Dose allocation:** coverage per area per policy, the optimizer's greedy log and search statistics.
 - **Logistics:** phase-by-phase animated dose flow, delivery windows, saturated bottleneck roads.
 - **Containment:** min-cut cordon, strategies compared, the cost of waiting, checkpoint placement.
-- **Algorithm lab:** each classical algorithm run on the selected dataset, plus a timing benchmark.
+- **Algorithm lab:** each classical algorithm run on the selected dataset, with exact methods next to heuristics and
+  approximations (solution quality and time), plus a timing benchmark.
+- **Visualizer:** play, pause or step through BFS, Dijkstra, Kruskal, max flow and the knapsack DP table on the
+  selected dataset.
 
 Scenario controls (R0, mobility, budget, efficacy, clinic speed, truck speed, lockdown day, protection value) are in the
 left panel. A random region of up to 70 areas can be generated, or a network JSON can be posted to `/api/run`.
@@ -88,8 +96,9 @@ left panel. A random region of up to 70 areas can be generated, or a network JSO
 
 ## API
 
-`GET /api/datasets` · `POST /api/network` · `POST /api/run` · `POST /api/lab` · `POST /api/benchmark`.
-`/api/run` accepts `{dataset | network | generate, scenario: {...}}`.
+`GET /api/datasets` · `POST /api/network` · `POST /api/run` · `POST /api/lab` · `POST /api/trace` · `POST /api/benchmark`.
+`/api/run` accepts `{dataset | network | generate, scenario: {...}}`. `/api/trace` accepts the same network fields plus
+`algorithm` (`bfs`, `dijkstra`, `kruskal`, `max_flow`, `knapsack`) and an optional `start` area.
 
 ## Complexity summary
 
@@ -102,3 +111,13 @@ left panel. A random region of up to 70 areas can be generated, or a network JSO
 | Edmonds-Karp min cut | O(V · E²) |
 | Knapsack DP | O(n · W), pseudo-polynomial |
 | Vertex cover | O(2ⁿ · E) exact, O(V + E) 2-approximation |
+| Knapsack FPTAS | O(n³ / ε), value ≥ (1 − ε) × optimum |
+| Bridges / articulation points (Tarjan) | O(V + E) |
+| MST: Kruskal / Prim | O(E log E) / O(E log V) |
+| Colouring | O(V²) DSatur, exponential exact |
+| TSP | O(n² · 2ⁿ) Held-Karp, O(n²) per 2-opt pass |
+| Vehicle routing (Clarke-Wright) | O(n² log n) |
+| k-center | O(k · n) greedy (2-approx), O(C(n, k) · k · n) exact |
+| Set cover | greedy within H(max set) ≤ ln n + 1, exponential exact |
+| Hungarian assignment | O(n² · m) |
+| Deadline scheduling | O(n log n) |
