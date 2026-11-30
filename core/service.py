@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import math
-import random
 from pathlib import Path
 
 import numpy as np
@@ -102,13 +101,13 @@ def run(net: Network, sc: Scenario) -> dict:
     results, opt_info = {}, None
     for pid, name, tagline in POLICIES:
         if pid == "none":
-            alloc, urg, log = np.zeros(len(ids)), np.zeros(len(ids)), []
+            alloc, urg = np.zeros(len(ids)), np.zeros(len(ids))
         elif pid == "optimized":
             opt_info = optimize(model, prof, T)
-            alloc, urg, log = opt_info["alloc"], opt_info["urgency"], opt_info["log"]
+            alloc, urg = opt_info["alloc"], opt_info["urgency"]
         else:
             b = baseline_policy(pid, model, prof["depots"])
-            alloc, urg, log = b["alloc"], b["urgency"], b["log"]
+            alloc, urg = b["alloc"], b["urgency"]
         targets = {ids[i]: float(v) for i, v in enumerate(alloc) if v > 1e-9}
         urgency = {ids[i]: float(v) for i, v in enumerate(urg)}
         camp = plan_campaign(net, sc, targets, urgency, T, prof)
@@ -246,7 +245,8 @@ def _insights(net, sc, policies, areas, cut, prof, containment) -> list[dict]:
     sat = by["optimized"]["campaign"]["saturated"]
     if sat:
         u, v = sat[0]
-        nm = lambda i: net.areas[i].name
+        def nm(i: str) -> str:
+            return net.areas[i].name
         out.append({"kind": "warn", "title": "Logistics bottleneck",
                     "text": f"The road {nm(u)} - {nm(v)} runs at full capacity from day 0. {len(sat)} road(s) are saturated, so widening them speeds the campaign more than adding doses."})
     unreach = [a["name"] for a in areas if a["lag_days"] is None]

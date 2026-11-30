@@ -147,8 +147,10 @@ def simulate(model: EpiModel, T: int, targets: np.ndarray | None = None,
         R = R + newR
         cum = cum + newE
         if record:
-            hist["I"].append(I[0].copy()); hist["E"].append(E[0].copy())
-            hist["V"].append(Vc[0].copy()); hist["cum"].append(cum[0].copy())
+            hist["I"].append(I[0].copy())
+            hist["E"].append(E[0].copy())
+            hist["V"].append(Vc[0].copy())
+            hist["cum"].append(cum[0].copy())
             hist["new"].append(newE[0].copy())
     out = {"infections": cum.sum(axis=1), "cum_area": cum, "wasted": wasted, "given": given}
     if record:
