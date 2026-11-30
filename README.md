@@ -48,6 +48,12 @@ Python 3.11 and 3.13, Docker build) pass. Run `ruff check .` and `python -m pyte
 | Truck routing | In what order should trucks visit clinics? | Held-Karp TSP (exact DP) vs nearest neighbour + 2-opt; Clarke-Wright vehicle routing | `core/routing.py` |
 | Hubs and checkpoints | Where should k hubs or screening checkpoints go? | k-center farthest-first (2-approx) vs exact; greedy set cover vs exact | `core/facility.py` |
 | Teams and expiry | Which team goes where? Which batches ship before they expire? | Hungarian method vs greedy; job sequencing with deadlines (union-find) vs EDF | `core/assignment.py`, `core/scheduling.py` |
+| Uncertainty | How sure is each result? | Batched Monte Carlo over R0, disease periods and seed size, with binomial noise and common random numbers | `core/uncertainty.py` |
+| Hospitals | Do beds run out, and can patients be moved? | Bed/ICU demand from the infection curve (sliding-window sum); max-flow patient transfers | `core/hospital.py` |
+| Priority groups | Who should be vaccinated first? | Health workers / 60+ / others with exposure and fatality weights | `core/groups.py` |
+| Vaccine products | Which vaccine protects most people? | Single vs two-dose, vial wastage, cold-chain transit limit, second doses in the simulator | `core/vaccines.py` |
+| Calibration | Does the model fit real case data? | Golden-section search over R0 with a closed-form reporting rate; batched grid profile | `core/calibration.py` |
+| Supply | How fast must the factory be? | Optional factory level in the min-cost-flow campaign (production rate, initial stock) | `core/logistics.py` |
 | Visualizer | How does each algorithm actually work? | Step-by-step frames from the real BFS, Dijkstra, Kruskal, max-flow and knapsack code | `core/trace.py`, `web/js/visualizer.js` |
 
 ### Key modelling ideas
@@ -80,6 +86,9 @@ Use **Import network** / **Export network** to load your own areas and roads as 
 - **Containment:** min-cut cordon, strategies compared, the cost of waiting, checkpoint placement.
 - **Algorithm lab:** each classical algorithm run on the selected dataset, with exact methods next to heuristics and
   approximations (solution quality and time), plus a timing benchmark.
+- **Risk & capacity:** Monte Carlo bands (P10–P90) for every policy and how often the optimizer wins, hospital beds
+  needed vs available with max-flow transfers, deaths under different group priorities, vaccine products compared,
+  factory speed vs campaign length, and calibration to an uploaded case CSV (or demo data).
 - **Visualizer:** play, pause or step through BFS, Dijkstra, Kruskal, max flow and the knapsack DP table on the
   selected dataset.
 
@@ -96,9 +105,11 @@ left panel. A random region of up to 70 areas can be generated, or a network JSO
 
 ## API
 
-`GET /api/datasets` · `POST /api/network` · `POST /api/run` · `POST /api/lab` · `POST /api/trace` · `POST /api/benchmark`.
+`GET /api/datasets` · `POST /api/network` · `POST /api/run` · `POST /api/lab` · `POST /api/trace` · `POST /api/model` · `POST /api/calibrate` · `POST /api/benchmark`.
 `/api/run` accepts `{dataset | network | generate, scenario: {...}}`. `/api/trace` accepts the same network fields plus
 `algorithm` (`bfs`, `dijkstra`, `kruskal`, `max_flow`, `knapsack`) and an optional `start` area.
+`/api/model` takes `{..., scenario, model: {runs, spread, noise, elderly_share, worker_share, hospital: {...}}}`.
+`/api/calibrate` takes `{..., scenario, cases: [daily counts]}` or `{..., demo: {r0, rho, days}}`.
 
 ## Complexity summary
 
@@ -121,3 +132,6 @@ left panel. A random region of up to 70 areas can be generated, or a network JSO
 | Set cover | greedy within H(max set) ≤ ln n + 1, exponential exact |
 | Hungarian assignment | O(n² · m) |
 | Deadline scheduling | O(n log n) |
+| Monte Carlo | O(T · K · V²) for K runs, batched |
+| Hospital demand | O(T · V) (prefix sums) |
+| Calibration | O(log(1/tol)) simulations (golden section) |

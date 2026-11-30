@@ -27,7 +27,7 @@ const Charts = {
     const m = { l: 50, r: 14, t: 12, b: 28 };
     const iw = W - m.l - m.r, ih = H - m.t - m.b;
     const n = Math.max(...o.series.map(s => s.values.length));
-    let ymax = o.ymax || Math.max(...o.series.flatMap(s => s.values.filter(v => v !== null)), 1e-9);
+    let ymax = o.ymax || Math.max(...o.series.flatMap(s => s.values.concat(s.band ? s.band.hi : []).filter(v => v !== null)), 1e-9);
     const ticks = this._ticks(ymax); ymax = ticks[ticks.length - 1] || ymax;
     const xs = i => m.l + (i / Math.max(1, n - 1)) * iw;
     const ys = v => m.t + ih - (v / ymax) * ih;
@@ -41,6 +41,11 @@ const Charts = {
     o.series.forEach(s => {
       let pen = false;
       const d = s.values.map((v, i) => { if (v === null) { pen = false; return ""; } const c = `${pen ? "L" : "M"}${xs(i).toFixed(1)},${ys(v).toFixed(1)}`; pen = true; return c; }).join("");
+      if (s.band) {   // shaded range between band.lo and band.hi (e.g. P10-P90)
+        const up = s.band.hi.map((v, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join("");
+        const dn = s.band.lo.map((v, i) => `L${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).reverse().join("");
+        paths += `<path d="${up}${dn}Z" fill="${s.color}" opacity=".16"/>`;
+      }
       if (s.area) paths += `<path d="${d}L${xs(s.values.length - 1)},${ys(0)}L${xs(0)},${ys(0)}Z" fill="${s.color}" opacity=".10"/>`;
       paths += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round" stroke-linecap="round" opacity="${s.dim ? 0.55 : 1}"/>`;
     });
