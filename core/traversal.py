@@ -9,7 +9,7 @@ from collections import deque
 from .models import Network
 
 
-def bfs_levels(net: Network, start: str) -> dict:
+def bfs_levels(net: Network, start: str, trace: list | None = None) -> dict:
     """Breadth-First Search from the outbreak area.
 
     level[v] = minimum number of roads between `start` and v, i.e. the
@@ -29,6 +29,8 @@ def bfs_levels(net: Network, start: str) -> dict:
                 level[v] = level[u] + 1
                 parent[v] = u
                 queue.append(v)
+        if trace is not None:           # snapshot for the step-by-step visualizer
+            trace.append({"current": u, "queue": list(queue), "level": dict(level), "parent": dict(parent)})
 
     waves: list[list[str]] = [[] for _ in range(max(level.values()) + 1)]
     for v in order:

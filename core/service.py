@@ -13,7 +13,8 @@ from .divide_conquer import flatten_tree, rank_areas, regional_split
 from .epidemic import build_model, metrics_from, simulate
 from .generator import random_network
 from .greedy import greedy_01, greedy_fractional
-from .knapsack_dp import knapsack_dp
+from .knapsack_dp import knapsack_dp, knapsack_fptas
+from .lab_planning import planning_lab
 from .logistics import delivery_profile, plan_campaign
 from .max_flow import vaccine_max_flow
 from .models import Network, items_from_network
@@ -310,6 +311,10 @@ def lab(net: Network, params: dict) -> dict:
     alloc.append(_alloc_row(gf, ms, "O(n log n)", "Allows partial areas, so it is an upper bound on any 0/1 plan."))
     dp, ms = timed(knapsack_dp, items, supply)
     alloc.append(_alloc_row(dp, ms, "O(n * W)", "Exact best whole-area plan (pseudo-polynomial in the supply W)."))
+    eps = 0.1 if len(items) <= 30 else 0.25
+    fp, ms = timed(knapsack_fptas, items, supply, eps)
+    alloc.append(_alloc_row(fp, ms, "O(n^3 / eps)", f"Rounds values to run a value-indexed DP: guaranteed within {eps:.0%} "
+                            "of the optimum, and its table does not grow with the supply."))
     if len(items) <= 28:
         bt, ms = timed(backtracking_allocate, items, supply, must, max_areas)
         row = _alloc_row(bt, ms, "O(2^n) worst", f"Exact under constraints: must cover {len(must)} area(s) with risk >= {thr:.2f}"
@@ -338,6 +343,7 @@ def lab(net: Network, params: dict) -> dict:
                      "paths": len(flow["augmenting_paths"])},
         "traversal": {"seed": seed, "waves": bfs["waves"], "components": dfs_components(net)},
         "vertex_cover": vc,
+        **planning_lab(net, params),
     }
 
 

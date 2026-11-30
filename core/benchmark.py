@@ -4,16 +4,21 @@ Run from the project folder:  python -m core.benchmark
 """
 from __future__ import annotations
 
+from .assignment import hungarian
 from .backtracking import backtracking_allocate
 from .divide_conquer import merge_sort
 from .generator import random_network
 from .greedy import greedy_01, greedy_fractional
-from .knapsack_dp import knapsack_dp
+from .facility import k_center_greedy
+from .graph_structure import bridges_and_articulation, greedy_coloring, kruskal, prim
+from .knapsack_dp import knapsack_dp, knapsack_fptas
 from .logistics import delivery_profile, plan_campaign
 from .max_flow import vaccine_max_flow
 from .models import items_from_network
 from .np_complete import EXACT_LIMIT, approx_vertex_cover, edges_of, exact_vertex_cover
+from .routing import HELD_KARP_LIMIT, distance_matrix, held_karp, nearest_neighbour, two_opt
 from .scenario import Scenario
+from .scheduling import schedule_greedy
 from .shortest_path import dijkstra
 from .timing import timed
 from .traversal import bfs_levels, dfs_components
@@ -31,9 +36,20 @@ COMPLEXITY = {
     "Merge sort (D&C)": "O(n log n)",
     "Vertex cover exact": "O(2^n · E)",
     "Vertex cover 2-approx": "O(V + E)",
+    "Bridges (Tarjan)": "O(V + E)",
+    "MST Kruskal": "O(E log E)",
+    "MST Prim": "O(E log V)",
+    "Colouring (DSatur)": "O(V²)",
+    "TSP Held-Karp (exact)": "O(n² · 2^n)",
+    "TSP nearest + 2-opt": "O(n²) per pass",
+    "k-center greedy": "O(k · n)",
+    "Hungarian assignment": "O(n² · m)",
+    "Deadline scheduling": "O(n log n)",
+    "Knapsack FPTAS": "O(n³ / ε)",
 }
 
 DEFAULT_SIZES = [10, 20, 40, 80, 160]
+HEURISTIC_LIMIT = 80      # 2-opt and the FPTAS are polynomial but slow in pure Python past this
 BACKTRACK_LIMIT = 40      # backtracking gets slow beyond this many areas
 EXACT_VC_LIMIT = 18       # brute force vertex cover beyond this takes too long for a demo
 
@@ -81,6 +97,22 @@ def run_benchmark(sizes: list[int] | None = None, supply_ratio: float = 0.4,
             add("Vertex cover exact", exact_vertex_cover, list(net.areas), edges,
                 value=lambda r: r["size"])
         add("Vertex cover 2-approx", approx_vertex_cover, edges, value=lambda r: r["size"])
+
+        add("Bridges (Tarjan)", bridges_and_articulation, net, value=lambda r: len(r["bridges"]))
+        add("MST Kruskal", kruskal, net, value=lambda r: round(r["total_km"], 1))
+        add("MST Prim", prim, net, value=lambda r: round(r["total_km"], 1))
+        add("Colouring (DSatur)", greedy_coloring, net, value=lambda r: r["rounds"])
+        d = distance_matrix(net, list(net.areas))          # input prep, not timed
+        if n <= HELD_KARP_LIMIT:
+            add("TSP Held-Karp (exact)", held_karp, d, value=lambda r: round(r["length"], 1))
+        if n <= HEURISTIC_LIMIT:
+            add("TSP nearest + 2-opt", lambda m: two_opt(nearest_neighbour(m)["tour"], m), d,
+                value=lambda r: round(r["length"], 1))
+            add("Knapsack FPTAS", knapsack_fptas, items, supply, 0.25, value=lambda r: r.value)
+        add("k-center greedy", k_center_greedy, d, max(2, n // 10), value=lambda r: round(r["radius"], 1))
+        add("Hungarian assignment", hungarian, d[: n // 2], value=lambda r: round(r["cost"], 1))
+        add("Deadline scheduling", schedule_greedy, [a.priority for a in net.area_list()],
+            [1 + int(a.x) % 10 for a in net.area_list()], value=lambda r: round(r["value"]))
     return rows
 
 

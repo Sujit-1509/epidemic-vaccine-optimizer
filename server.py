@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from core import service
 from core.scenario import Scenario
+from core.trace import build_trace
 
 WEB = Path(__file__).parent / "web"
 app = FastAPI(title="Epidemic Containment & Vaccine Logistics Optimizer")
@@ -49,6 +50,15 @@ def lab(payload: dict = Body(default={})):
     net = _network(payload)
     try:
         return service.lab(net, payload.get("lab") or {})
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/trace")
+def trace(payload: dict = Body(default={})):
+    net = _network(payload)
+    try:
+        return build_trace(net, str(payload.get("algorithm", "bfs")), payload.get("start"))
     except ValueError as e:
         raise HTTPException(400, str(e))
 

@@ -17,7 +17,8 @@ from .models import Network
 
 
 def dijkstra(net: Network, sources: list[str],
-             weight: Callable[[str, str, float, float], float] | None = None) -> dict:
+             weight: Callable[[str, str, float, float], float] | None = None,
+             trace: list | None = None) -> dict:
     """Multi-source Dijkstra. weight(u, v, distance_km, capacity) -> edge cost (default distance)."""
     w = weight or (lambda u, v, d, c: d)
     nbrs: dict[str, list[tuple[str, float]]] = {a: [] for a in net.areas}
@@ -43,6 +44,9 @@ def dijkstra(net: Network, sources: list[str],
                 dist[v] = nd
                 parent[v] = u
                 heapq.heappush(heap, (nd, v))
+        if trace is not None:             # snapshot for the step-by-step visualizer
+            trace.append({"settled": u, "dist": {a: x for a, x in dist.items() if x < math.inf},
+                          "parent": dict(parent)})
     return {"dist": dist, "parent": parent, "settled": settled}
 
 
