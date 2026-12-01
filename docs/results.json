@@ -1,0 +1,279 @@
+{
+ "scenario": {
+  "r0": 1.8,
+  "mobility": 0.18,
+  "horizon": 160,
+  "budget_pct": 0.25,
+  "efficacy": 0.85,
+  "max_coverage": 0.85,
+  "admin_rate": 0.012,
+  "speed_kmpd": 300,
+  "closure_day": 6,
+  "protect_value": 1.0
+ },
+ "datasets": {
+  "small_city": {
+   "name": "Small City (9 areas)",
+   "areas": 9,
+   "none": 349833.03207281313,
+   "optimized": 196306.17202655476,
+   "best_rule": "Population share",
+   "best_rule_infections": 212787.48134647086,
+   "run_ms": 172.32329999933427,
+   "campaign_days": 35
+  },
+  "maharashtra_districts": {
+   "name": "Maharashtra Districts (16)",
+   "areas": 16,
+   "none": 62620657.94417955,
+   "optimized": 30828912.71740971,
+   "best_rule": "Population share",
+   "best_rule_infections": 34214285.76283119,
+   "run_ms": 253.6659999996118,
+   "campaign_days": 53
+  },
+  "kerala_districts": {
+   "name": "Kerala Districts (14)",
+   "areas": 14,
+   "none": 26780701.004310932,
+   "optimized": 10755128.48934239,
+   "best_rule": "Population share",
+   "best_rule_infections": 13557949.195590058,
+   "run_ms": 209.47700000033365,
+   "campaign_days": 48
+  },
+  "maharashtra_all_districts": {
+   "name": "Maharashtra, all 36 districts (estimated roads)",
+   "areas": 36,
+   "none": 66360775.684373796,
+   "optimized": 19217061.52049879,
+   "best_rule": "Population share",
+   "best_rule_infections": 30228185.79992961,
+   "run_ms": 264.6795000000566,
+   "campaign_days": 148
+  },
+  "india_states": {
+   "name": "India, states and union territories (estimated roads)",
+   "areas": 36,
+   "none": 759465355.8102429,
+   "optimized": 205084836.59280953,
+   "best_rule": "Population share",
+   "best_rule_infections": 349192049.4153,
+   "run_ms": 314.2465999999331,
+   "campaign_days": 99
+  },
+  "large_region": {
+   "name": "Large Region (40 areas, generated)",
+   "areas": 40,
+   "none": 1676668.1956721633,
+   "optimized": 12054.414367405718,
+   "best_rule": "Highest risk first",
+   "best_rule_infections": 270595.7435021717,
+   "run_ms": 290.69609999987733,
+   "campaign_days": 72
+  }
+ },
+ "uncertainty": {
+  "runs": 60,
+  "rival": "proportional",
+  "win_share": 0.8333333333333334,
+  "averted": {
+   "p10": -1017885.1999999996,
+   "p50": 1598782.5,
+   "p90": 3462525.5000000033
+  },
+  "r0_range": {
+   "p10": 1.5065263229079975,
+   "p50": 1.8270550885920165,
+   "p90": 2.2033462526053915
+  }
+ },
+ "groups": {
+  "elderly_first": 168015.0418386279,
+  "workers_first": 168015.0418386279,
+  "proportional": 246631.30173927767
+ },
+ "vaccines": {
+  "single": {
+   "name": "Single-dose (viral vector)",
+   "averted": 22628615.57640799,
+   "spoiled": 0.0
+  },
+  "two_vector": {
+   "name": "Two-dose viral vector",
+   "averted": 16612982.051691204,
+   "spoiled": 0.0
+  },
+  "two_mrna": {
+   "name": "Two-dose mRNA (ultra-cold)",
+   "averted": 18961599.720089734,
+   "spoiled": 2831831.25
+  }
+ },
+ "supply": [
+  {
+   "days_to_produce": 0,
+   "production_per_day": null,
+   "campaign_days": 53,
+   "infections": 30828912.71740971,
+   "undelivered": 0.0
+  },
+  {
+   "days_to_produce": 30,
+   "production_per_day": 662416.6666666666,
+   "campaign_days": 53,
+   "infections": 30828912.71740971,
+   "undelivered": 0.0
+  },
+  {
+   "days_to_produce": 60,
+   "production_per_day": 331208.3333333333,
+   "campaign_days": 67,
+   "infections": 31244390.89419133,
+   "undelivered": 0.0
+  },
+  {
+   "days_to_produce": 90,
+   "production_per_day": 220805.55555555553,
+   "campaign_days": 96,
+   "infections": 33342830.27134144,
+   "undelivered": 0.0
+  },
+  {
+   "days_to_produce": 120,
+   "production_per_day": 165604.16666666666,
+   "campaign_days": 120,
+   "infections": 37306362.77071811,
+   "undelivered": 0.0
+  }
+ ],
+ "hospital": {
+  "peak_none": 255945.09684297303,
+  "peak_opt": 120874.91415595263,
+  "capacity": 103337.0,
+  "moved": 47135.60329053465,
+  "unplaced": 17537.914155952625
+ },
+ "lab": {
+  "maharashtra_districts": {
+   "tsp": [
+    3015.0,
+    2460.0,
+    2415.0
+   ],
+   "vrp": [
+    6,
+    4080.0,
+    8910.0
+   ],
+   "teams": [
+    1890.0,
+    1820.0
+   ],
+   "kcenter": [
+    395.0,
+    320.0
+   ],
+   "expiry": [
+    0.6207398738703596,
+    0.7454261751511605
+   ]
+  },
+  "kerala_districts": {
+   "tsp": [
+    1337.0,
+    1254.0,
+    1254.0
+   ],
+   "vrp": [
+    5,
+    2064.0,
+    3772.0
+   ],
+   "teams": [
+    739.0,
+    598.0
+   ],
+   "kcenter": [
+    198.0,
+    109.0
+   ],
+   "expiry": [
+    0.47561121159583863,
+    0.7914956835589658
+   ]
+  }
+ },
+ "vertex_cover": [
+  {
+   "n": 4,
+   "exact_ms": 0.014,
+   "approx_ms": 0.003,
+   "exact_size": 2,
+   "approx_size": 2,
+   "subsets_checked": 6
+  },
+  {
+   "n": 6,
+   "exact_ms": 0.021,
+   "approx_ms": 0.002,
+   "exact_size": 3,
+   "approx_size": 4,
+   "subsets_checked": 26
+  },
+  {
+   "n": 8,
+   "exact_ms": 0.058,
+   "approx_ms": 0.003,
+   "exact_size": 4,
+   "approx_size": 6,
+   "subsets_checked": 96
+  },
+  {
+   "n": 10,
+   "exact_ms": 0.105,
+   "approx_ms": 0.002,
+   "exact_size": 4,
+   "approx_size": 6,
+   "subsets_checked": 187
+  },
+  {
+   "n": 12,
+   "exact_ms": 0.48,
+   "approx_ms": 0.003,
+   "exact_size": 5,
+   "approx_size": 8,
+   "subsets_checked": 874
+  },
+  {
+   "n": 14,
+   "exact_ms": 2.288,
+   "approx_ms": 0.006,
+   "exact_size": 6,
+   "approx_size": 10,
+   "subsets_checked": 3733
+  },
+  {
+   "n": 16,
+   "exact_ms": 13.976,
+   "approx_ms": 0.006,
+   "exact_size": 7,
+   "approx_size": 12,
+   "subsets_checked": 16550
+  },
+  {
+   "n": 18,
+   "exact_ms": 58.02,
+   "approx_ms": 0.008,
+   "exact_size": 8,
+   "approx_size": 14,
+   "subsets_checked": 85043
+  }
+ ],
+ "calibration": {
+  "r0": 2.2002766847501096,
+  "rho": 0.29991380708054893,
+  "r2": 0.9999939108233579,
+  "evaluations": 21
+ }
+}

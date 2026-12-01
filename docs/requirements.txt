@@ -1,0 +1,3 @@
+# Only for regenerating the documentation figures: python -m docs.build_figures
+-r ../requirements.txt
+matplotlib==3.10.8

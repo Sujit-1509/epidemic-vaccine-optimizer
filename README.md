@@ -9,6 +9,8 @@ All algorithms are implemented by hand in `core/` (numpy is used only for array 
 
 > Educational decision-support model. Results need validation before any real public-health use.
 
+**Submission pack:** [report](docs/REPORT.md) · [algorithms with complexity and proofs](docs/ALGORITHMS.md) · [architecture](docs/ARCHITECTURE.md) · [results](docs/RESULTS.md) · [slides](docs/SLIDES.md) · [viva questions](docs/VIVA.md)
+
 ## Run
 
 Requires Python 3.11 or newer.
@@ -18,6 +20,7 @@ pip install -r requirements-dev.txt   # app + test/lint tools (requirements.txt 
 python server.py              # landing page http://127.0.0.1:8000  ·  dashboard http://127.0.0.1:8000/app
 python -m pytest              # tests
 ruff check .                  # lint
+python -m pytest tests/test_browser.py   # browser smoke tests (needs: pip install playwright && playwright install chromium)
 python -m core.benchmark      # timing table in the terminal
 ```
 
