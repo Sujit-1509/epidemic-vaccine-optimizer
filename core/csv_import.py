@@ -2,6 +2,7 @@
 
 areas.csv  columns: id, name, population, risk, doses_required, x, y, warehouse
            (name, doses_required, x, y and warehouse are optional; warehouse = yes/1/true marks a depot)
+           Use lon/lat instead of x/y to place the areas on a real map; x/y are drawn as a diagram.
 roads.csv  columns: from, to, distance_km, capacity   ("u"/"v" are accepted for from/to)
 
 Every problem is reported with its file and line number, and all problems are collected
@@ -17,6 +18,8 @@ import re
 from .models import Area, Network, Road
 
 MAX_ERRORS = 25
+GEO_LON = {"lon", "lng", "longitude"}
+GEO_LAT = {"lat", "latitude"}
 THOUSANDS = re.compile(r"-?\d{1,3}(,\d{2,3})+(\.\d+)?")
 TRUE = {"yes", "y", "true", "1", "x", "depot", "warehouse"}
 AREA_ALIASES = {"area": "id", "code": "id", "district": "name", "pop": "population",
@@ -33,7 +36,7 @@ class CSVImportError(ValueError):
 
 
 def _rows(text: str, label: str, aliases: dict, required: list[str], errors: list[str],
-          allow_empty: bool = False) -> list[tuple[int, dict]]:
+          allow_empty: bool = False, raw: set | None = None) -> list[tuple[int, dict]]:
     text = (text or "").lstrip("﻿")                    # Excel adds a byte-order mark
     if not text.strip():
         errors.append(f"{label}: the file is empty")
@@ -45,7 +48,10 @@ def _rows(text: str, label: str, aliases: dict, required: list[str], errors: lis
         dialect = csv.excel
     reader = csv.reader(io.StringIO(text), dialect)
     header = next(reader, [])
-    cols = [aliases.get(h.strip().lower().replace(" ", "_"), h.strip().lower().replace(" ", "_")) for h in header]
+    names = [h.strip().lower().replace(" ", "_") for h in header]
+    if raw is not None:
+        raw.update(names)                               # header as written, before aliases
+    cols = [aliases.get(n, n) for n in names]
     missing = [c for c in required if c not in cols]
     if missing:
         errors.append(f"{label}: missing column(s) {', '.join(missing)} (found: {', '.join(header) or 'none'})")
@@ -80,7 +86,8 @@ def _number(raw: str, where: str, field: str, errors: list[str], lo: float | Non
 
 def parse(areas_csv: str, roads_csv: str, name: str = "Imported network") -> Network:
     errors: list[str] = []
-    area_rows = _rows(areas_csv, "areas.csv", AREA_ALIASES, ["id", "population", "risk"], errors)
+    area_header: set[str] = set()
+    area_rows = _rows(areas_csv, "areas.csv", AREA_ALIASES, ["id", "population", "risk"], errors, raw=area_header)
     road_rows = _rows(roads_csv, "roads.csv", ROAD_ALIASES, ["from", "to", "distance_km", "capacity"], errors,
                       allow_empty=True)      # a network may have no roads (e.g. islands only)
     areas: dict[str, Area] = {}
@@ -130,15 +137,21 @@ def parse(areas_csv: str, roads_csv: str, name: str = "Imported network") -> Net
         raise CSVImportError(errors)
     if not warehouses:
         warehouses = [max(areas.values(), key=lambda a: a.population).id]
-    looks_geo = has_xy and all(-180 <= a.x <= 180 and -90 <= a.y <= 90 for a in areas.values())
-    return Network(areas, roads, warehouses, name, geo=bool(looks_geo))
+    # a real map only when the file says so (lon/lat columns): guessing from the numbers turned
+    # schematic networks whose x/y happen to fall within +-180/+-90 into world maps
+    geo = has_xy and bool(area_header & GEO_LON) and bool(area_header & GEO_LAT)
+    if geo and not all(-180 <= a.x <= 180 and -90 <= a.y <= 90 for a in areas.values()):
+        raise CSVImportError(["areas.csv: lon must be between -180 and 180 and lat between -90 and 90"])
+    return Network(areas, roads, warehouses, name, geo=geo)
 
 
 def to_csv(net: Network) -> dict[str, str]:
     """The reverse: a network as two CSV texts (used for the downloadable template)."""
     a, r = io.StringIO(), io.StringIO()
     wa, wr = csv.writer(a, lineterminator="\n"), csv.writer(r, lineterminator="\n")
-    wa.writerow(["id", "name", "population", "risk", "doses_required", "x", "y", "warehouse"])
+    # lon/lat headers keep the "real map" setting through an export and re-import
+    wa.writerow(["id", "name", "population", "risk", "doses_required"] + (["lon", "lat"] if net.geo else ["x", "y"])
+                + ["warehouse"])
     for ar in net.areas.values():
         wa.writerow([ar.id, ar.name, ar.population, ar.risk, ar.doses_required, ar.x, ar.y,
                      "yes" if ar.id in net.warehouses else ""])

@@ -465,8 +465,9 @@ async function importNetwork(files) {
     if (csvs.length) {
       // two spreadsheets: tell them apart by their header row
       const texts = await Promise.all(csvs.map(f => f.text()));
-      const head = t => (t.split(/\r?\n/)[0] || "").toLowerCase();
-      const ai = texts.findIndex(t => /pop/.test(head(t))), ri = texts.findIndex(t => /dist|km/.test(head(t)));
+      const cols = t => (t.replace(/^\uFEFF/, "").split(/\r?\n/)[0] || "").toLowerCase().split(/[,;\t]/).map(c => c.trim().replace(/^"|"$/g, ""));
+      const isRoads = t => { const c = cols(t); return c.some(x => ["from", "u", "source"].includes(x)) && c.some(x => ["to", "v", "target"].includes(x)); };
+      const ri = texts.findIndex(isRoads), ai = texts.findIndex((t, i) => i !== ri && !isRoads(t));
       if (csvs.length !== 2 || ai < 0 || ri < 0 || ai === ri)
         throw new Error("Choose both CSV files together: areas.csv (id, population, risk, ...) and roads.csv (from, to, distance_km, capacity). Use Export ▸ CSV for a template.");
       const r = await fetch("/api/import/csv", { method: "POST", headers: { "Content-Type": "application/json" },

@@ -217,7 +217,7 @@ def build_trace(net: Network, algorithm: str, start: str | None = None) -> dict:
     if algorithm not in ALGORITHMS:
         raise ValueError(f"Unknown algorithm {algorithm!r}; choose one of {', '.join(ALGORITHMS)}")
     start = start or depots_of(net)[0]
-    if start not in net.areas:
+    if not isinstance(start, str) or start not in net.areas:
         raise ValueError(f"Unknown start area {start!r}")
     if algorithm == "bfs":
         out = trace_bfs(net, start)
