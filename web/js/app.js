@@ -34,8 +34,28 @@ function payload() {
   else p.dataset = ds;
   return p;
 }
+function netTotalPop() { return S.net ? S.net.areas.reduce((s, a) => s + (a.population || 0), 0) : 0; }
+function syncExactDosesFromSlider() {
+  const pop = netTotalPop(); if (!pop) return;
+  const pct = parseFloat($("#budget_pct").value);
+  const doses = Math.round((pop * pct) / 1000) * 1000;
+  $("#exact_doses").value = doses;
+  $("#v_exact_doses").textContent = Fmt.num(doses);
+}
 function bindSliders() {
-  for (const [k, f] of Object.entries(SLIDERS)) { const el = $("#" + k), out = $("#v_" + k); const upd = () => out.textContent = f(parseFloat(el.value)); el.addEventListener("input", upd); upd(); }
+  for (const [k, f] of Object.entries(SLIDERS)) {
+    const el = $("#" + k), out = $("#v_" + k);
+    const upd = () => { out.textContent = f(parseFloat(el.value)); if (k === "budget_pct") syncExactDosesFromSlider(); };
+    el.addEventListener("input", upd); upd();
+  }
+  $("#exact_doses").addEventListener("input", () => {
+    const pop = netTotalPop(), val = parseFloat($("#exact_doses").value);
+    if (!pop || !Number.isFinite(val) || val <= 0) return;
+    const pct = Math.min(0.6, Math.max(0.02, val / pop));
+    $("#budget_pct").value = pct.toFixed(3);
+    $("#v_budget_pct").textContent = Fmt.pct(pct);
+    $("#v_exact_doses").textContent = Fmt.num(Math.round(val));
+  });
   for (const k of ["genN", "genSeed"]) $("#" + k).addEventListener("input", () => $("#v_" + k).textContent = $("#" + k).value);
 }
 async function loadNetwork(keepOrigin) {
@@ -45,6 +65,9 @@ async function loadNetwork(keepOrigin) {
   const sel = $("#origin"), prev = sel.value;
   sel.innerHTML = r.network.areas.map(a => `<option value="${a.id}">${a.name}</option>`).join("");
   sel.value = keepOrigin && r.network.areas.some(a => a.id === prev) ? prev : r.default_seed;
+  const beds = r.network.areas.reduce((s, a) => s + (a.beds || 0), 0);
+  $("#datasetMeta").textContent = `${r.network.areas.length} nodes · ${Fmt.num(netTotalPop())} pop` + (beds ? ` · ${Fmt.num(beds)} beds` : "");
+  syncExactDosesFromSlider();
 }
 
 /* ---------------------------------------------------------------- run */
@@ -103,6 +126,19 @@ function renderOverview() {
       <div>${D.insights.map(i => `<div class="note ${i.kind}"><b>${i.title}</b><p>${i.text}</p></div>`).join("")}</div>
     </div>
   </div>
+  <div class="panel" style="margin-bottom:16px">
+    <h3><span>First-dose priority &amp; spread-reduction summary</span>
+      <span class="toolbar" style="margin:0">
+        <button class="btn sm primary" id="ovReportBtn">Download Full Report (HTML / PDF)</button>
+        <button class="btn sm" id="ovPlanBtn">Full dispatch schedule</button>
+      </span>
+    </h3>
+    <div class="hint">Fixed stock: <b>${Fmt.full(D.budget_units * 1000)} doses</b> (${Fmt.pct(sc.budget_pct)} of pop.) · R₀ = ${sc.r0.toFixed(1)} · Mobility = ${Fmt.pct(sc.mobility)} · Cordon Day ${sc.closure_day}${(() => { const b = D.areas.reduce((s, a) => s + (a.beds || 0), 0), icu = D.areas.reduce((s, a) => s + (a.icu_beds || 0), 0); return b ? ` · Hospital registry: <b>${Fmt.full(b)} beds</b> (${Fmt.full(icu)} ICU)` : ""; })()}</div>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Priority</th><th>City / Hospital</th><th class="n">Doses allocated</th><th class="n">% of stock</th><th class="n">First dose</th><th class="n">Infection arrives</th><th>Route</th><th>Status</th></tr></thead><tbody>
+    ${D.plan.slice(0, 5).map(r => { const tot = Math.max(1, D.plan.reduce((s, x) => s + x.doses, 0));
+      return `<tr><td><b>#${r.rank}</b></td><td><b>${r.name}</b></td><td class="n"><b>${Fmt.full(r.doses)}</b></td><td class="n">${((r.doses / tot) * 100).toFixed(1)}%</td><td class="n">${dayName(r.first_dose_day)}</td><td class="n">${r.infection_day == null ? "Not forecast" : dayName(r.infection_day)}</td><td>${r.route.length > 1 ? r.route.map(nmShort).join(" → ") : nmShort(r.depot) + " (on site)"}</td><td><span class="badge ${r.status === "ahead of infection" ? "ok" : r.status === "no delivery" ? "w" : "no"}">${r.status}</span></td></tr>`; }).join("")}
+    </tbody></table></div>
+  </div>
   <div class="panel"><h3>Policy comparison</h3><div class="hint">Only the allocation rule and delivery priority differ between rows.</div>
     <div class="tablewrap"><table class="t"><thead><tr><th>Policy</th><th class="n">Total infected</th><th class="n">Deaths</th><th class="n">Peak infectious</th><th class="n">Peak day</th><th class="n">Prevented</th><th class="n">Campaign</th><th class="n">vs best simple rule</th></tr></thead><tbody>
     ${D.policies.map(p => { const mm = p.metrics, d = best.metrics.infections - mm.infections, isRule = ["none", "proportional", "risk_first", "burden_first"].includes(p.id);
@@ -112,6 +148,8 @@ function renderOverview() {
       <td class="n">${isRule ? "–" : (d >= 0 ? "−" : "+") + Fmt.num(Math.abs(d))}</td></tr>`; }).join("")}</tbody></table></div></div>`;
   $$("#polChips .chip").forEach(c => c.onclick = () => { S.policy = c.dataset.p; renderOverview(); });
   $$("#layerSeg button").forEach(b => b.onclick = () => { S.layer = b.dataset.l; renderOverview(); });
+  $("#ovReportBtn").onclick = () => downloadFullReport(true);
+  $("#ovPlanBtn").onclick = () => showView("plan");
   $("#scrub").oninput = e => { S.frame = +e.target.value; paintOverview(); };
   $("#play").onclick = togglePlay;
   S.map1 = makeMap($("#map1"), { net: D.network, height: 470, onClick: id => { $("#origin").value = id; run(); } }, "ov");
@@ -158,7 +196,7 @@ function renderPlan() {
     ${stat("Infection arrives first", late.length, late.length ? late.slice(0, 2).map(r => nmShort(r.id)).join(", ") + (late.length > 2 ? "…" : "") : "none")}
   </div>
   <div class="row r21">
-    <div class="panel"><h3><span>Dispatch schedule</span><span class="toolbar" style="margin:0"><button class="btn sm" id="csv">Download CSV</button><button class="btn sm" id="prt">Print</button></span></h3>
+    <div class="panel"><h3><span>Dispatch schedule</span><span class="toolbar" style="margin:0"><button class="btn sm primary" id="planReportBtn">Download Full Report</button><button class="btn sm" id="csv">Download CSV</button><button class="btn sm" id="prt">Print</button></span></h3>
       <div class="tablewrap"><table class="t"><thead><tr><th>#</th><th>Area</th><th class="n">Population</th><th class="n">Doses</th><th class="n">Coverage</th><th>From depot, via</th><th class="n">Dispatch</th><th class="n">First dose</th><th class="n">Last dose</th><th class="n">Infection reaches</th><th>Status</th></tr></thead><tbody>
       ${plan.map(r => `<tr><td>${r.rank}</td><td><b>${r.name}</b></td><td class="n">${Fmt.num(r.population)}</td><td class="n">${Fmt.full(r.doses)}</td><td class="n">${Fmt.pct(r.coverage, 0)}</td>
         <td>${r.route.length > 1 ? r.route.map(nmShort).join(" → ") : nmShort(r.depot) + " (on site)"}</td><td class="n">${dayName(r.dispatch_day)}</td><td class="n">${dayName(r.first_dose_day)}</td><td class="n">${dayName(r.last_dose_day)}</td>
@@ -177,12 +215,14 @@ function renderPlan() {
         <li>Risk scores and road capacities come from the loaded dataset; replace them with surveillance and logistics data before operational use.</li></ul></div>
     </div>
   </div>`;
+  $("#planReportBtn").onclick = () => downloadFullReport(true);
   $("#csv").onclick = () => downloadCSV(plan);
   $("#prt").onclick = () => window.print();
 }
 function downloadCSV(plan) {
-  const head = ["rank", "area", "population", "doses", "coverage_pct", "depot", "route", "dispatch_day", "first_dose_day", "last_dose_day", "infection_arrives_day", "status"];
-  const rows = plan.map(r => [r.rank, r.name, r.population, r.doses, (r.coverage * 100).toFixed(1), nmShort(r.depot), r.route.map(nmShort).join(" > "), r.dispatch_day ?? "", r.first_dose_day ?? "", r.last_dose_day ?? "", r.infection_day ?? "", r.status]);
+  const tot = Math.max(1, plan.reduce((s, r) => s + r.doses, 0));
+  const head = ["rank", "area", "population", "doses", "share_of_stock_pct", "coverage_pct", "urgency", "depot", "route", "dispatch_day", "first_dose_day", "last_dose_day", "infection_arrives_day", "status"];
+  const rows = plan.map(r => [r.rank, r.name, r.population, r.doses, ((r.doses / tot) * 100).toFixed(1), (r.coverage * 100).toFixed(1), r.urgency, nmShort(r.depot), r.route.map(nmShort).join(" > "), r.dispatch_day ?? "", r.first_dose_day ?? "", r.last_dose_day ?? "", r.infection_day ?? "", r.status]);
   const csv = [head, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "dispatch_plan.csv"; a.click();
 }
@@ -501,20 +541,35 @@ function openReport() {
   try { localStorage.setItem("epiroute_report", JSON.stringify(payload())); } catch (e) { return toast("Could not prepare the report: " + e.message); }
   window.open("/report", "_blank");
 }
+async function importHospitalCsv(file) {
+  try {
+    const net = parseHospitalCsv(await file.text(), file.name);
+    S.custom = net;
+    let opt = $("#dataset option[value=__custom]"); if (!opt) { opt = document.createElement("option"); opt.value = "__custom"; $("#dataset").appendChild(opt); }
+    opt.textContent = "Hospital CSV: " + file.name; $("#dataset").value = "__custom";
+    $("#genBox").style.display = "none";
+    await loadNetwork(false); run();
+    toast(`Loaded ${net.areas.length} hospitals & ${net.roads.length} road links from ${file.name}`);
+  } catch (e) { toast(e.message); }
+}
 async function boot() {
   bindSliders();
   $$(".tab").forEach(t => t.onclick = () => showView(t.dataset.v));
   $("#run").onclick = run; $("#exportNet").onclick = exportNetwork; $("#exportCsv").onclick = exportCsv; $("#reportBtn").onclick = openReport;
+  $("#downloadReportBtn").onclick = () => downloadFullReport(true);
+  $("#sampleCsvBtn").onclick = downloadSampleHospitalCsv;
   $$("#exportMenu .menu-list button").forEach(b => b.addEventListener("click", () => $("#exportMenu").open = false));
   document.addEventListener("click", e => { if (!e.target.closest("#exportMenu")) $("#exportMenu").open = false; });
   $("#importBtn").onclick = () => $("#importFile").click();
   $("#importFile").onchange = e => { if (e.target.files.length) importNetwork(e.target.files); e.target.value = ""; };
+  $("#importCsvBtn").onclick = () => $("#importCsvFile").click(); $("#importCsvFile").onchange = e => e.target.files[0] && importHospitalCsv(e.target.files[0]);
   $("#lang").value = savedPref("epiroute_lang", "en"); applyLang($("#lang").value); $("#lang").onchange = e => applyLang(e.target.value);
   $("#themeBtn").onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   S.datasets = await api("/api/datasets");
   $("#dataset").innerHTML = S.datasets.map(d => `<option value="${d.id}">${d.name}</option>`).join("") + `<option value="__gen">Generate a random region</option>`;
   const q = new URLSearchParams(location.search);
-  $("#dataset").value = q.get("dataset") || "maharashtra_districts";
+  const hasHosp = S.datasets.some(d => d.id === "hospital_surveillance_network");
+  $("#dataset").value = q.get("dataset") || (hasHosp ? "hospital_surveillance_network" : "maharashtra_districts");
   $("#dataset").onchange = async () => { $("#genBox").style.display = $("#dataset").value === "__gen" ? "" : "none"; await loadNetwork(false); run(); };
   for (const k of ["genN", "genSeed"]) $("#" + k).onchange = async () => { await loadNetwork(false); run(); };
   await loadNetwork(false);

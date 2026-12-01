@@ -1,0 +1,294 @@
+{
+  "name": "Hospital Surveillance Network (14 Hospitals)",
+  "geo": true,
+  "warehouses": [
+    "AIIMS_NAG",
+    "SGH_PUN"
+  ],
+  "areas": [
+    {
+      "id": "SGH_PUN",
+      "name": "Sassoon General Hospital, Pune (Depot)",
+      "population": 4850000,
+      "risk": 0.42,
+      "doses_required": 0,
+      "beds": 1850,
+      "icu_beds": 210,
+      "active_cases": 145,
+      "x": 73.87,
+      "y": 18.52
+    },
+    {
+      "id": "AIIMS_NAG",
+      "name": "AIIMS Hospital, Nagpur (Depot)",
+      "population": 3100000,
+      "risk": 0.36,
+      "doses_required": 0,
+      "beds": 1400,
+      "icu_beds": 180,
+      "active_cases": 88,
+      "x": 79.05,
+      "y": 21.09
+    },
+    {
+      "id": "KEM_MUM",
+      "name": "KEM Hospital, Mumbai",
+      "population": 6800000,
+      "risk": 0.47,
+      "doses_required": 136,
+      "beds": 2250,
+      "icu_beds": 280,
+      "active_cases": 610,
+      "x": 72.84,
+      "y": 19.0
+    },
+    {
+      "id": "JJ_MUM",
+      "name": "JJ Hospital, Mumbai",
+      "population": 5640000,
+      "risk": 0.82,
+      "doses_required": 200,
+      "beds": 1950,
+      "icu_beds": 230,
+      "active_cases": 490,
+      "x": 72.83,
+      "y": 18.96
+    },
+    {
+      "id": "CIV_THA",
+      "name": "Civil Hospital, Thane",
+      "population": 5200000,
+      "risk": 0.76,
+      "doses_required": 180,
+      "beds": 1450,
+      "icu_beds": 160,
+      "active_cases": 395,
+      "x": 72.97,
+      "y": 19.2
+    },
+    {
+      "id": "CIV_NAS",
+      "name": "District Civil Hospital, Nashik",
+      "population": 3800000,
+      "risk": 0.58,
+      "doses_required": 130,
+      "beds": 1100,
+      "icu_beds": 115,
+      "active_cases": 210,
+      "x": 73.79,
+      "y": 20.0
+    },
+    {
+      "id": "GMCH_AUR",
+      "name": "GMCH Hospital, Aurangabad",
+      "population": 2950000,
+      "risk": 0.61,
+      "doses_required": 100,
+      "beds": 1180,
+      "icu_beds": 130,
+      "active_cases": 190,
+      "x": 75.32,
+      "y": 19.88
+    },
+    {
+      "id": "SCS_SOL",
+      "name": "SCSMSR General Hospital, Solapur",
+      "population": 2800000,
+      "risk": 0.48,
+      "doses_required": 95,
+      "beds": 950,
+      "icu_beds": 95,
+      "active_cases": 130,
+      "x": 75.91,
+      "y": 17.66
+    },
+    {
+      "id": "CPR_KOL",
+      "name": "CPR Civil Hospital, Kolhapur",
+      "population": 2600000,
+      "risk": 0.39,
+      "doses_required": 85,
+      "beds": 890,
+      "icu_beds": 90,
+      "active_cases": 95,
+      "x": 74.23,
+      "y": 16.7
+    },
+    {
+      "id": "IRW_AMR",
+      "name": "Irwin District Hospital, Amravati",
+      "population": 2150000,
+      "risk": 0.51,
+      "doses_required": 75,
+      "beds": 780,
+      "icu_beds": 80,
+      "active_cases": 118,
+      "x": 77.75,
+      "y": 20.93
+    },
+    {
+      "id": "SCG_NAN",
+      "name": "SCGMC Hospital, Nanded",
+      "population": 2300000,
+      "risk": 0.44,
+      "doses_required": 80,
+      "beds": 820,
+      "icu_beds": 85,
+      "active_cases": 105,
+      "x": 77.32,
+      "y": 19.15
+    },
+    {
+      "id": "CIV_SAT",
+      "name": "District Hospital, Satara",
+      "population": 2050000,
+      "risk": 0.34,
+      "doses_required": 70,
+      "beds": 680,
+      "icu_beds": 65,
+      "active_cases": 68,
+      "x": 74.0,
+      "y": 17.68
+    },
+    {
+      "id": "CIV_AHM",
+      "name": "Civil Hospital, Ahmednagar",
+      "population": 2900000,
+      "risk": 0.52,
+      "doses_required": 100,
+      "beds": 910,
+      "icu_beds": 90,
+      "active_cases": 152,
+      "x": 74.74,
+      "y": 19.09
+    },
+    {
+      "id": "GMCH_JAL",
+      "name": "GMCH Hospital, Jalgaon",
+      "population": 2750000,
+      "risk": 0.49,
+      "doses_required": 95,
+      "beds": 860,
+      "icu_beds": 85,
+      "active_cases": 140,
+      "x": 75.56,
+      "y": 21.0
+    }
+  ],
+  "roads": [
+    {
+      "u": "KEM_MUM",
+      "v": "JJ_MUM",
+      "distance_km": 6,
+      "capacity": 160
+    },
+    {
+      "u": "KEM_MUM",
+      "v": "CIV_THA",
+      "distance_km": 28,
+      "capacity": 140
+    },
+    {
+      "u": "JJ_MUM",
+      "v": "SGH_PUN",
+      "distance_km": 150,
+      "capacity": 120
+    },
+    {
+      "u": "CIV_THA",
+      "v": "SGH_PUN",
+      "distance_km": 145,
+      "capacity": 100
+    },
+    {
+      "u": "CIV_THA",
+      "v": "CIV_NAS",
+      "distance_km": 135,
+      "capacity": 95
+    },
+    {
+      "u": "SGH_PUN",
+      "v": "CIV_NAS",
+      "distance_km": 210,
+      "capacity": 85
+    },
+    {
+      "u": "SGH_PUN",
+      "v": "CIV_AHM",
+      "distance_km": 120,
+      "capacity": 95
+    },
+    {
+      "u": "SGH_PUN",
+      "v": "CIV_SAT",
+      "distance_km": 110,
+      "capacity": 90
+    },
+    {
+      "u": "SGH_PUN",
+      "v": "SCS_SOL",
+      "distance_km": 250,
+      "capacity": 80
+    },
+    {
+      "u": "CIV_SAT",
+      "v": "CPR_KOL",
+      "distance_km": 120,
+      "capacity": 80
+    },
+    {
+      "u": "CIV_AHM",
+      "v": "GMCH_AUR",
+      "distance_km": 115,
+      "capacity": 85
+    },
+    {
+      "u": "CIV_NAS",
+      "v": "GMCH_AUR",
+      "distance_km": 180,
+      "capacity": 75
+    },
+    {
+      "u": "CIV_NAS",
+      "v": "GMCH_JAL",
+      "distance_km": 250,
+      "capacity": 70
+    },
+    {
+      "u": "GMCH_AUR",
+      "v": "GMCH_JAL",
+      "distance_km": 155,
+      "capacity": 75
+    },
+    {
+      "u": "GMCH_AUR",
+      "v": "SCG_NAN",
+      "distance_km": 265,
+      "capacity": 65
+    },
+    {
+      "u": "SCS_SOL",
+      "v": "SCG_NAN",
+      "distance_km": 240,
+      "capacity": 65
+    },
+    {
+      "u": "GMCH_JAL",
+      "v": "IRW_AMR",
+      "distance_km": 260,
+      "capacity": 70
+    },
+    {
+      "u": "IRW_AMR",
+      "v": "AIIMS_NAG",
+      "distance_km": 155,
+      "capacity": 95
+    },
+    {
+      "u": "SCG_NAN",
+      "v": "AIIMS_NAG",
+      "distance_km": 310,
+      "capacity": 75
+    }
+  ]
+}
