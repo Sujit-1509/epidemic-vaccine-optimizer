@@ -24,6 +24,20 @@ jobs:
       - name: Tests
         run: python -m pytest -q
 
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt "playwright>=1.48,<2"
+      - run: python -m playwright install --with-deps chromium
+      - name: Browser smoke tests
+        run: python -m pytest tests/test_browser.py -v
+
   docker:
     runs-on: ubuntu-latest
     steps:
