@@ -1,1 +1,46 @@
-<!doctype html><title>Report</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outbreak response report · EpiRoute</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<style>
+  body{background:#e9ecf0}
+  .sheet{max-width:880px;margin:24px auto;background:#fff;color:#18212d;padding:40px 48px;border-radius:6px;box-shadow:0 2px 16px rgba(10,20,35,.12)}
+  .sheet h1{font-size:24px;margin-bottom:2px}
+  .sheet h2{font-size:15px;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid #1f4e8c;color:#163a69}
+  .meta{color:#5f6b7a;font-size:12.5px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 4px}
+  .kpis>div{border:1px solid #dde1e6;border-radius:5px;padding:10px 12px}
+  .kpis small{display:block;font-size:11px;color:#5f6b7a;text-transform:uppercase;letter-spacing:.03em}
+  .kpis b{font-size:19px}
+  .sheet table{width:100%;border-collapse:collapse;font-size:12px}
+  .sheet th,.sheet td{text-align:left;padding:5px 6px;border-bottom:1px solid #e3e6ea}
+  .sheet th{font-size:11px;color:#5f6b7a;text-transform:uppercase;letter-spacing:.03em}
+  .sheet td.n,.sheet th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .sheet tr.best td{background:#e9f3ee;font-weight:600}
+  .ins{margin:6px 0;padding:8px 12px;border-left:3px solid #1f4e8c;background:#f4f7fb;font-size:12.5px}
+  .ins b{display:block;font-size:12px}
+  .ins.warn{border-color:#b9791d;background:#fbf6ec}.ins.win{border-color:#2e6b4f;background:#eef6f1}
+  .bar{max-width:880px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-end}
+  .foot{margin-top:26px;font-size:11px;color:#5f6b7a;border-top:1px solid #dde1e6;padding-top:10px}
+  .chart{height:230px}
+  #status{max-width:880px;margin:60px auto;text-align:center;color:#5f6b7a}
+  @media print{
+    body{background:#fff}.bar{display:none}
+    .sheet{box-shadow:none;margin:0;padding:0;max-width:none}
+    h2{break-after:avoid}tr{break-inside:avoid}.chart,.kpis{break-inside:avoid}
+    @page{size:A4;margin:14mm}
+  }
+  @media(max-width:700px){.sheet{padding:20px}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body data-theme="light">
+<div class="bar"><button class="btn sm primary" id="printBtn" disabled>Print / Save as PDF</button><button class="btn sm" onclick="window.close()">Close</button></div>
+<div id="status">Preparing the report…</div>
+<div class="sheet" id="sheet" style="display:none"></div>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/report.js"></script>
+</body>
+</html>

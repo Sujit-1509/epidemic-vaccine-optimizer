@@ -10,8 +10,9 @@ const SLIDERS = {
 const S = { datasets: [], net: null, data: null, policy: "optimized", layer: "infected", frame: 0, timer: null,
             labData: null, benchData: null, view: "overview", phase: 0, chart: null, custom: null };
 
-async function api(path, body) {
-  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+async function api(path, body, method) {
+  const opts = body ? { method: method || "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { method: method || "GET" };
+  const r = await fetch(path, opts);
   if (!r.ok) { let m = r.statusText; try { m = (await r.json()).detail || m; } catch (e) {} throw new Error(m); }
   return r.json();
 }
@@ -59,11 +60,11 @@ async function run() {
     renderAll();
     setStatus(`Completed in ${((performance.now() - t0) / 1000).toFixed(1)} s · ${S.data.optimizer.stats.simulations} plans evaluated`, false);
   } catch (e) { toast(e.message); setStatus("Error", false); }
-  $("#loading").style.display = "none"; btn.disabled = false; btn.textContent = "Run analysis";
+  $("#loading").style.display = "none"; btn.disabled = false; btn.textContent = (I18N[document.documentElement.lang] || I18N.en).run;
 }
 function renderAll() { if (S.data) renderView(S.view); }
 function renderView(v) {
-  ({ overview: renderOverview, plan: renderPlan, spread: renderSpread, alloc: renderAlloc, logi: renderLogi, contain: renderContain, lab: renderLab, risk: renderRisk, viz: renderViz })[v]();
+  ({ overview: renderOverview, plan: renderPlan, spread: renderSpread, alloc: renderAlloc, logi: renderLogi, contain: renderContain, lab: renderLab, risk: renderRisk, scen: renderScenarios, viz: renderViz })[v]();
 }
 function showView(v) {
   S.view = v; stop(); vizStop();
@@ -456,21 +457,59 @@ function exportNetwork() {
   if (!S.net) return;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S.net, null, 2)], { type: "application/json" })); a.download = "network.json"; a.click();
 }
-async function importNetwork(file) {
+async function importNetwork(files) {
   try {
-    const j = JSON.parse(await file.text());
-    if (!Array.isArray(j.areas) || !Array.isArray(j.roads)) throw new Error("File needs “areas” and “roads” arrays (use Export network for the format).");
+    files = [...files];
+    const csvs = files.filter(f => /\.csv$/i.test(f.name) || f.type === "text/csv");
+    let j, label;
+    if (csvs.length) {
+      // two spreadsheets: tell them apart by their header row
+      const texts = await Promise.all(csvs.map(f => f.text()));
+      const head = t => (t.split(/\r?\n/)[0] || "").toLowerCase();
+      const ai = texts.findIndex(t => /pop/.test(head(t))), ri = texts.findIndex(t => /dist|km/.test(head(t)));
+      if (csvs.length !== 2 || ai < 0 || ri < 0 || ai === ri)
+        throw new Error("Choose both CSV files together: areas.csv (id, population, risk, ...) and roads.csv (from, to, distance_km, capacity). Use Export ▸ CSV for a template.");
+      const r = await fetch("/api/import/csv", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ areas_csv: texts[ai], roads_csv: texts[ri], name: csvs[ai].name.replace(/\.csv$/i, "") }) });
+      const body = await r.json();
+      if (!r.ok) throw new Error(body.errors ? "Fix these in the CSV files: " + body.errors.slice(0, 4).join(" · ") + (body.errors.length > 4 ? ` (+${body.errors.length - 4} more)` : "") : body.detail);
+      j = body.network; label = j.name;
+    } else {
+      j = JSON.parse(await files[0].text()); label = j.name || files[0].name;
+      if (!Array.isArray(j.areas) || !Array.isArray(j.roads)) throw new Error("File needs “areas” and “roads” arrays (use Export ▸ Network for the format).");
+    }
     S.custom = j;
     let opt = $("#dataset option[value=__custom]"); if (!opt) { opt = document.createElement("option"); opt.value = "__custom"; $("#dataset").appendChild(opt); }
-    opt.textContent = "Imported: " + (j.name || file.name); $("#dataset").value = "__custom";
+    opt.textContent = "Imported: " + label; $("#dataset").value = "__custom";
     await loadNetwork(false); run();
   } catch (e) { toast(e.message); }
+}
+function download(name, text, type) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function exportCsv() {
+  try {
+    const p = payload(); delete p.scenario;
+    const c = await api("/api/export/csv", p);
+    download("areas.csv", c.areas_csv, "text/csv"); setTimeout(() => download("roads.csv", c.roads_csv, "text/csv"), 400);
+  } catch (e) { toast(e.message); }
+}
+function openReport() {
+  // hand the current setup to the report page (localStorage avoids huge URLs for imported networks)
+  try { localStorage.setItem("epiroute_report", JSON.stringify(payload())); } catch (e) { return toast("Could not prepare the report: " + e.message); }
+  window.open("/report", "_blank");
 }
 async function boot() {
   bindSliders();
   $$(".tab").forEach(t => t.onclick = () => showView(t.dataset.v));
-  $("#run").onclick = run; $("#exportNet").onclick = exportNetwork;
-  $("#importBtn").onclick = () => $("#importFile").click(); $("#importFile").onchange = e => e.target.files[0] && importNetwork(e.target.files[0]);
+  $("#run").onclick = run; $("#exportNet").onclick = exportNetwork; $("#exportCsv").onclick = exportCsv; $("#reportBtn").onclick = openReport;
+  $$("#exportMenu .menu-list button").forEach(b => b.addEventListener("click", () => $("#exportMenu").open = false));
+  document.addEventListener("click", e => { if (!e.target.closest("#exportMenu")) $("#exportMenu").open = false; });
+  $("#importBtn").onclick = () => $("#importFile").click();
+  $("#importFile").onchange = e => { if (e.target.files.length) importNetwork(e.target.files); e.target.value = ""; };
+  $("#lang").value = savedPref("epiroute_lang", "en"); applyLang($("#lang").value); $("#lang").onchange = e => applyLang(e.target.value);
+  $("#themeBtn").onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   S.datasets = await api("/api/datasets");
   $("#dataset").innerHTML = S.datasets.map(d => `<option value="${d.id}">${d.name}</option>`).join("") + `<option value="__gen">Generate a random region</option>`;
   const q = new URLSearchParams(location.search);

@@ -105,12 +105,15 @@ def parse(areas_csv: str, roads_csv: str, name: str = "Imported network") -> Net
         if r.get("warehouse", "").lower() in TRUE:
             warehouses.append(aid)
     roads: list[Road] = []
+    listed = {r["id"] for _, r in area_rows}            # ids in areas.csv, even rows with errors
     for line, r in road_rows:
         where = f"roads.csv line {line}"
         u, v = r["from"], r["to"]
-        bad = [e for e in (u, v) if e not in areas]
+        bad = [e for e in (u, v) if e not in listed]
         if area_rows and bad:
             errors.append(f"{where}: unknown area {', '.join(repr(b) for b in bad)}")
+            continue
+        if u not in areas or v not in areas:            # its area row has an error, already reported
             continue
         if u == v:
             errors.append(f"{where}: a road cannot start and end at {u!r}")
