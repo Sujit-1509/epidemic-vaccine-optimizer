@@ -61,12 +61,17 @@ def summarise(result: dict) -> dict:
     }
 
 
-def save(name: str, request: dict, result: dict) -> dict:
-    name = (name or "").strip()
+def check_name(name) -> str:
+    name = name.strip() if isinstance(name, str) else ""
     if not name:
         raise ValueError("Give the scenario a name")
     if len(name) > MAX_NAME:
         raise ValueError(f"Names are limited to {MAX_NAME} characters")
+    return name
+
+
+def save(name: str, request: dict, result: dict) -> dict:
+    name = check_name(name)
     summary = summarise(result)
     with closing(_connect()) as con, con:
         cur = con.execute("INSERT INTO scenarios (name, created, request, summary) VALUES (?, ?, ?, ?)",

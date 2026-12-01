@@ -87,7 +87,8 @@ async function loadScenario(id) {
     } else $("#dataset").value = req.dataset;
     $("#genBox").style.display = $("#dataset").value === "__gen" ? "" : "none";
     await loadNetwork(false);
-    if (sc.seeds && sc.seeds[0] && $(`#origin option[value="${sc.seeds[0]}"]`)) $("#origin").value = sc.seeds[0];
+    // compare values in JS: an id inside a CSS selector would break on quotes
+    if (sc.seeds && sc.seeds[0] && [...$("#origin").options].some(o => o.value === sc.seeds[0])) $("#origin").value = sc.seeds[0];
     for (const k of Object.keys(SLIDERS)) if (sc[k] != null) { $("#" + k).value = sc[k]; $("#" + k).dispatchEvent(new Event("input")); }
     toast(`Loaded “${s.name}”.`);
     showView("overview");

@@ -119,3 +119,18 @@ def test_phone_width_has_no_sideways_scroll(base_url):
         wait_ready(pg)
         assert pg.evaluate("document.documentElement.scrollWidth") <= 376
         browser.close()
+
+
+def test_csv_import_with_district_column(page, errors, base_url):
+    # "district" is a supported alias for the name column; the old file detection mistook any
+    # header containing "dist" for roads.csv and rejected the pair
+    page.goto(f"{base_url}/app")
+    wait_ready(page)
+    areas = b"id,district,population,risk,lon,lat,warehouse\nP,Pune,100000,0.4,73.86,18.52,yes\nM,Mumbai,200000,0.8,72.88,19.08,\n"
+    roads = b"from,to,distance_km,capacity\nP,M,150,50\n"
+    page.set_input_files("#importFile", files=[
+        {"name": "areas.csv", "mimeType": "text/csv", "buffer": areas},
+        {"name": "roads.csv", "mimeType": "text/csv", "buffer": roads}])
+    page.wait_for_function("() => typeof S !== 'undefined' && S.data && S.data.areas.length === 2", timeout=60_000)
+    assert page.eval_on_selector("#dataset", "el => el.selectedOptions[0].textContent").startswith("Imported")
+    assert errors == []

@@ -61,7 +61,7 @@ def test_compare_rejects_bad_ids(ids):
 
 
 # ------------------------------------------------------------------ CSV import / export
-AREAS = """id,name,population,risk,doses_required,x,y,warehouse
+AREAS = """id,name,population,risk,doses_required,lon,lat,warehouse
 W,Depot town,"120,000",0.2,0,73.8,18.5,yes
 A,Alpha,80000,0.7,,73.9,18.6,
 B,Beta,50000,0.4,3,74.0,18.4,

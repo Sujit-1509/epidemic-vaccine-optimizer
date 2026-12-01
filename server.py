@@ -126,6 +126,7 @@ def scenarios_save(payload: dict = Body(default={})):
     if not isinstance(request, dict):
         raise HTTPException(400, "request must be an object")
     request = {k: request[k] for k in ("dataset", "network", "generate", "scenario") if k in request}
+    _store(scenario_store.check_name, payload.get("name", ""))   # before the analysis, not after
     result = run(dict(request))
     return _store(scenario_store.save, payload.get("name", ""), request, result)
 

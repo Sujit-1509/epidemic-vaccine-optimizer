@@ -78,7 +78,8 @@ A light, report-style interface. Districts are drawn on a real map (Leaflet with
 datasets without coordinates fall back to a schematic network). The **Action plan** tab gives a prioritised dispatch
 schedule (doses, route from depot, dispatch/first/last dose day, infection arrival, status) with CSV download and print.
 **Import** loads your own network: a JSON file, or two spreadsheets chosen together (`areas.csv` with
-`id, name, population, risk, doses_required, x, y, warehouse` and `roads.csv` with `from, to, distance_km, capacity`).
+`id, name, population, risk, doses_required, x, y, warehouse` and `roads.csv` with `from, to, distance_km, capacity`;
+use `lon, lat` instead of `x, y` to place the areas on a real map).
 Problems are listed with their file and line number. **Export ▾** saves the current network as JSON or as those two
 CSV files, which double as a template. **Report (PDF)** opens a printable report (scenario, policies, action plan,
 containment, findings) to save as PDF from the browser's print dialog.

@@ -65,7 +65,10 @@ def load_dataset(ds: str) -> Network:
 
 def network_from_payload(payload: dict) -> Network:
     if payload.get("network"):
-        net = Network.from_dict(payload["network"])
+        try:
+            net = Network.from_dict(payload["network"])
+        except KeyError as e:                 # a missing field, not an unknown dataset
+            raise ValueError(f"Network is missing the field {e}")
     elif payload.get("generate"):
         g = payload["generate"]
         n = int(min(MAX_AREAS, max(5, g.get("n", 30))))
@@ -91,13 +94,36 @@ def _number(value, what: str, lo: float, hi: float = math.inf, lo_open: bool = F
         raise ValueError(f"{what} must be a number {bound} (got {value!r})")
 
 
+ID_FORBIDDEN = set('<>"\'&\\')      # ids go into HTML attributes and CSS selectors
+NAME_FORBIDDEN = set("<>")           # names go into page text; without < and > they cannot become tags
+
+
+def _text(value, what: str, forbidden: set[str], limit: int = 120) -> None:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{what} must be non-empty text (got {value!r})")
+    if len(value) > limit:
+        raise ValueError(f"{what} is longer than {limit} characters")
+    bad = sorted(set(value) & forbidden)
+    if bad:
+        raise ValueError(f"{what} {value!r} may not contain {' '.join(bad)}")
+
+
 def validate_network(net: Network) -> None:
-    """Reject values the algorithms cannot handle: a negative road length is a negative cycle
-    (Dijkstra and min-cost flow would never finish), and a zero population divides by zero."""
+    """Reject values the algorithms or the web page cannot handle: a negative road length is a
+    negative cycle (Dijkstra and min-cost flow would never finish), a zero population divides by
+    zero, fractional doses break the knapsack table, an infinite coordinate cannot be sent as
+    JSON, and ids or names with HTML characters could inject markup into the page."""
+    _text(net.name, "Network name", NAME_FORBIDDEN)
     for a in net.areas.values():
+        _text(a.id, "Area id", ID_FORBIDDEN, limit=40)
+        _text(a.name, f"Area {a.id}: name", NAME_FORBIDDEN)
         _number(a.population, f"Area {a.id}: population", 0, lo_open=True)
         _number(a.risk, f"Area {a.id}: risk", 0, 1)
         _number(a.doses_required, f"Area {a.id}: doses_required", 0)
+        if float(a.doses_required) != int(a.doses_required):
+            raise ValueError(f"Area {a.id}: doses_required must be a whole number of thousands (got {a.doses_required!r})")
+        _number(a.x, f"Area {a.id}: x", -math.inf)
+        _number(a.y, f"Area {a.id}: y", -math.inf)
     for r in net.roads:
         _number(r.distance_km, f"Road {r.u}-{r.v}: distance_km", 0)
         _number(r.capacity, f"Road {r.u}-{r.v}: capacity", 0)
@@ -300,7 +326,7 @@ def _insights(net, sc, policies, areas, cut, prof, containment) -> list[dict]:
 # ------------------------------------------------------------------ algorithm lab
 def lab(net: Network, params: dict) -> dict:
     seed = params.get("seed") or default_seed(net)
-    if seed not in net.areas:
+    if not isinstance(seed, str) or seed not in net.areas:
         raise ValueError(f"Unknown seed area {seed!r}")
     items = items_from_network(net)
     total_need = sum(i.weight for i in items)
