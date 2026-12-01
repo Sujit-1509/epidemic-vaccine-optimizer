@@ -8,11 +8,15 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from core import csv_import, model_lab, scenario_store, service
+from core.cache import LRUCache
 from core.scenario import Scenario
 from core.trace import build_trace
 
 WEB = Path(__file__).parent / "web"
 app = FastAPI(title="Epidemic Containment & Vaccine Logistics Optimizer")
+# results depend only on the (validated) request, so repeats - report page, saved scenario, tab
+# revisits - are served from memory. The timing benchmark is never cached.
+RESULTS = LRUCache(maxsize=32)
 
 
 def _network(payload: dict):
@@ -42,7 +46,8 @@ def run(payload: dict = Body(default={})):
         sc = Scenario.from_dict(payload.get("scenario"))
     except (TypeError, ValueError) as e:
         raise HTTPException(400, f"Bad scenario: {e}")
-    return service.run(net, sc)
+    key = RESULTS.key("run", net.to_dict(), sc.__dict__)
+    return RESULTS.get_or_compute(key, lambda: service.run(net, sc))
 
 
 def _scenario(payload: dict) -> Scenario:
@@ -56,7 +61,9 @@ def _scenario(payload: dict) -> Scenario:
 def model(payload: dict = Body(default={})):
     net, sc = _network(payload), _scenario(payload)
     try:
-        return model_lab.analyse(net, sc, payload.get("model") or {})
+        params = payload.get("model") or {}
+        key = RESULTS.key("model", net.to_dict(), sc.__dict__, params)
+        return RESULTS.get_or_compute(key, lambda: model_lab.analyse(net, sc, params))
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -74,7 +81,8 @@ def calibrate(payload: dict = Body(default={})):
 def lab(payload: dict = Body(default={})):
     net = _network(payload)
     try:
-        return service.lab(net, payload.get("lab") or {})
+        params = payload.get("lab") or {}
+        return RESULTS.get_or_compute(RESULTS.key("lab", net.to_dict(), params), lambda: service.lab(net, params))
     except ValueError as e:
         raise HTTPException(400, str(e))
 

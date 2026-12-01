@@ -32,7 +32,8 @@ class CSVImportError(ValueError):
         self.errors = errors
 
 
-def _rows(text: str, label: str, aliases: dict, required: list[str], errors: list[str]) -> list[tuple[int, dict]]:
+def _rows(text: str, label: str, aliases: dict, required: list[str], errors: list[str],
+          allow_empty: bool = False) -> list[tuple[int, dict]]:
     text = (text or "").lstrip("﻿")                    # Excel adds a byte-order mark
     if not text.strip():
         errors.append(f"{label}: the file is empty")
@@ -54,7 +55,7 @@ def _rows(text: str, label: str, aliases: dict, required: list[str], errors: lis
         if not any(v.strip() for v in values):
             continue
         out.append((line, {c: (values[k].strip() if k < len(values) else "") for k, c in enumerate(cols)}))
-    if not out:
+    if not out and not allow_empty:
         errors.append(f"{label}: no data rows below the header")
     return out
 
@@ -80,7 +81,8 @@ def _number(raw: str, where: str, field: str, errors: list[str], lo: float | Non
 def parse(areas_csv: str, roads_csv: str, name: str = "Imported network") -> Network:
     errors: list[str] = []
     area_rows = _rows(areas_csv, "areas.csv", AREA_ALIASES, ["id", "population", "risk"], errors)
-    road_rows = _rows(roads_csv, "roads.csv", ROAD_ALIASES, ["from", "to", "distance_km", "capacity"], errors)
+    road_rows = _rows(roads_csv, "roads.csv", ROAD_ALIASES, ["from", "to", "distance_km", "capacity"], errors,
+                      allow_empty=True)      # a network may have no roads (e.g. islands only)
     areas: dict[str, Area] = {}
     warehouses: list[str] = []
     has_xy = area_rows and all(r.get("x", "") != "" and r.get("y", "") != "" for _, r in area_rows)
