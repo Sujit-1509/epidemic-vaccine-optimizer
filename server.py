@@ -3,11 +3,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import Body, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from core import csv_import, model_lab, scenario_store, service
+from core import csv_import, hospital_portal, model_lab, scenario_store, service
 from core.cache import LRUCache
 from core.scenario import Scenario
 from core.trace import build_trace
@@ -104,6 +104,39 @@ def benchmark(payload: dict = Body(default={})):
         raise HTTPException(400, str(e))
 
 
+@app.get("/api/hospital/accounts")
+def hospital_accounts():
+    return {"accounts": hospital_portal.list_accounts(), "registry": hospital_portal.registry_summary()}
+
+
+@app.post("/api/hospital/login")
+def hospital_login(payload: dict = Body(default={})):
+    try:
+        return hospital_portal.login(payload.get("hospital_id", ""), payload.get("pin", ""))
+    except ValueError as e:
+        raise HTTPException(401, str(e))
+
+
+@app.post("/api/hospital/register")
+def hospital_register(payload: dict = Body(default={})):
+    try:
+        return hospital_portal.register(payload.get("hospital_id", ""), payload.get("pin", ""), payload.get("name", ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/hospital/submit")
+def hospital_submit(payload: dict = Body(default={}), x_hospital_token: str | None = Header(default=None)):
+    try:
+        res = hospital_portal.submit_hospital_data(x_hospital_token, payload)
+        RESULTS.clear()
+        return res
+    except PermissionError as e:
+        raise HTTPException(401, str(e))
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e))
+
+
 # HEAD is allowed so uptime checks and `curl -I` get 200 instead of 405
 # ------------------------------------------------------------------ saved scenarios
 def _store(fn, *args):
@@ -187,6 +220,11 @@ def report():
     return FileResponse(WEB / "report.html")
 
 
+@app.api_route("/hospital", methods=["GET", "HEAD"])
+def hospital_page():
+    return FileResponse(WEB / "hospital.html")
+
+
 # browsers request /favicon.ico on their own; serve the same icon the pages embed
 FAVICON = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
            "<rect width='32' height='32' rx='6' fill='#1f4e8c'/></svg>")
@@ -203,7 +241,7 @@ app.mount("/static", StaticFiles(directory=WEB), name="static")
 @app.middleware("http")
 async def no_cache_static(request, call_next):
     resp = await call_next(request)
-    if request.url.path.startswith("/static") or request.url.path in ("/", "/app", "/report"):
+    if request.url.path.startswith("/static") or request.url.path in ("/", "/app", "/report", "/hospital"):
         resp.headers["Cache-Control"] = "no-store"
     return resp
 

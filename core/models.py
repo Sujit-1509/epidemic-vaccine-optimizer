@@ -20,6 +20,9 @@ class Area:
     doses_required: int    # in units of 1,000 doses
     x: float = 0.0         # coordinates used only for drawing
     y: float = 0.0
+    beds: int | None = None
+    icu_beds: int | None = None
+    active_cases: int | None = None
 
     @property
     def priority(self) -> float:

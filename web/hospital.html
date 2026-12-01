@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hospital Portal · EpiRoute</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f4e8c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="hdr" style="height:52px">
+  <div class="l">
+    <a class="brandname" href="/" style="color:inherit">EpiRoute<span>Hospital Surveillance &amp; Data Entry Portal</span></a>
+  </div>
+  <div class="r">
+    <span class="status" id="hpStatus">Not signed in</span>
+    <a class="btn sm" href="/">Home</a>
+    <a class="btn sm primary" href="/app?dataset=hospital_surveillance_network">Open Planner &amp; Optimizer</a>
+  </div>
+</header>
+
+<main style="max-width:1080px;margin:24px auto;padding:0 20px 48px">
+  <!-- LOGIN / REGISTER VIEW -->
+  <section id="authSection" class="row r11" style="align-items:start">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0">Hospital Sign In</h3>
+        <div class="seg" id="authMode">
+          <button class="on" data-m="login">Sign in</button>
+          <button data-m="register">Register hospital</button>
+        </div>
+      </div>
+      <div class="hint" id="authHint">Sign in with your Hospital ID and PIN to report bed capacity, ICU availability, and active cases directly to the optimizer.</div>
+
+      <form id="authForm" style="display:grid;gap:12px">
+        <div class="fld" style="margin:0"><label>Hospital ID</label><input type="text" id="hpId" placeholder="e.g. KEM_MUM" required></div>
+        <div class="fld" id="regNameBox" style="margin:0;display:none"><label>Hospital Name</label><input type="text" id="hpRegName" placeholder="e.g. City General Hospital"></div>
+        <div class="fld" style="margin:0"><label>Password / PIN</label><input type="password" id="hpPin" placeholder="Enter PIN" required></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="btn primary" type="submit" id="authSubmit">Sign in to Hospital Portal</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>Quick Demo Hospital Accounts</h3>
+      <div class="hint">Click any hospital below to auto-fill its demo credentials, or register a brand-new hospital on the left. Other bundled hospitals accept default PIN <code class="mono">hosp123</code>.</div>
+      <div id="demoAccounts" style="display:grid;gap:8px"></div>
+    </div>
+  </section>
+
+  <!-- LOGGED-IN HOSPITAL DATA ENTRY -->
+  <section id="portalSection" style="display:none">
+    <div class="panel" style="margin-bottom:16px">
+      <h3>
+        <span>Hospital Surveillance Report: <b id="curHospTitle"></b></span>
+        <span class="toolbar" style="margin:0">
+          <a class="btn sm primary" href="/app?dataset=hospital_surveillance_network">Run Optimizer with Updated Data →</a>
+          <button class="btn sm" id="logoutBtn">Sign out</button>
+        </span>
+      </h3>
+      <div class="hint">Enter or update your hospital's live capacity and outbreak metrics. Saving syncs immediately with the <b>Hospital Surveillance Network</b> dataset used by the vaccine optimizer.</div>
+
+      <form id="entryForm" style="display:grid;gap:14px;margin-top:12px">
+        <div class="row r11" style="margin:0">
+          <div class="fld" style="margin:0"><label>Hospital Name</label><input type="text" id="f_name" required></div>
+          <div class="fld" style="margin:0"><label>Catchment Population</label><input type="number" id="f_pop" min="1000" step="1000" required></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+          <div class="fld" style="margin:0"><label>Total Hospital Beds</label><input type="number" id="f_beds" min="0" required></div>
+          <div class="fld" style="margin:0"><label>ICU Beds</label><input type="number" id="f_icu" min="0" required></div>
+          <div class="fld" style="margin:0"><label>Active Outbreak Cases</label><input type="number" id="f_cases" min="0" required></div>
+          <div class="fld" style="margin:0">
+            <label>Clinical Risk Score (0.05–0.99) <button type="button" id="autoRiskBtn" style="color:var(--primary);font-size:11px;text-decoration:underline">Auto</button></label>
+            <input type="number" id="f_risk" min="0.05" max="0.99" step="0.01" required>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end">
+          <div class="fld" style="margin:0"><label>Latitude</label><input type="number" id="f_lat" step="0.0001" required></div>
+          <div class="fld" style="margin:0"><label>Longitude</label><input type="number" id="f_lon" step="0.0001" required></div>
+          <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line-2);border-radius:5px;background:var(--surface-2);cursor:pointer;font-size:13px;font-weight:550">
+            <input type="checkbox" id="f_depot"> Vaccine Distribution Depot
+          </label>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn primary" type="submit" id="saveEntryBtn">Save &amp; Sync to Optimizer</button>
+          <span class="small" id="saveFeedback"></span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- LIVE REGISTRY TABLE -->
+  <section class="panel" style="margin-top:16px">
+    <h3><span>Live Hospital Surveillance Registry</span><span class="small" id="regCount"></span></h3>
+    <div class="hint">All hospitals currently synced to the optimizer dataset (<code class="mono">hospital_surveillance_network.json</code>).</div>
+    <div class="tablewrap">
+      <table class="t">
+        <thead><tr><th>ID</th><th>Hospital Name</th><th class="n">Catchment Pop.</th><th class="n">Beds</th><th class="n">ICU</th><th class="n">Active Cases</th><th class="n">Risk</th><th>Role</th></tr></thead>
+        <tbody id="regBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="/static/js/hospital_portal.js"></script>
+</body>
+</html>

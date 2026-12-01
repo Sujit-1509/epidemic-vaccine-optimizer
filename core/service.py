@@ -132,7 +132,11 @@ def validate_network(net: Network) -> None:
 def network_view(net: Network) -> dict:
     return {"name": net.name, "geo": net.geo, "warehouses": net.warehouses,
             "areas": [{"id": a.id, "name": a.name, "population": a.population, "risk": a.risk,
-                       "doses_required": a.doses_required, "x": a.x, "y": a.y} for a in net.areas.values()],
+                       "doses_required": a.doses_required, "x": a.x, "y": a.y,
+                       **({"beds": a.beds} if a.beds is not None else {}),
+                       **({"icu_beds": a.icu_beds} if a.icu_beds is not None else {}),
+                       **({"active_cases": a.active_cases} if a.active_cases is not None else {})}
+                      for a in net.areas.values()],
             "roads": [{"u": r.u, "v": r.v, "distance_km": r.distance_km, "capacity": r.capacity}
                       for r in net.roads]}
 
@@ -215,6 +219,7 @@ def run(net: Network, sc: Scenario) -> dict:
         areas.append({
             "id": a.id, "name": a.name, "population": a.population, "risk": a.risk,
             "x": a.x, "y": a.y, "depot": a.id in prof["depots"], "seed": a.id in sc.seeds,
+            "beds": a.beds, "icu_beds": a.icu_beds, "active_cases": a.active_cases,
             "lag_days": prof["lag"][a.id], "admin_per_day": round(prof["admin"][a.id], 2),
             "route_capacity": None if math.isinf(prof["width"][a.id]) else prof["width"][a.id],
             "wave": bfs["level"].get(a.id), "eta": arrival["eta"][a.id], "sim_arrival": sim_arrival[a.id],

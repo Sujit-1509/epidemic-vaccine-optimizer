@@ -15,6 +15,9 @@
     <div class="l"><a class="brandname" href="/" style="color:inherit">EpiRoute<span>Outbreak response planner</span></a></div>
     <div class="r">
       <span class="status" id="status">Ready</span>
+      <a class="btn sm" href="/hospital" title="Hospital login to enter bed, ICU, and case data">Hospital Login</a>
+      <button class="btn sm primary" id="downloadReportBtn" title="Download full optimization &amp; spread-reduction report">Download Report</button>
+      <button class="btn sm" id="importCsvBtn" title="Import hospital surveillance dataset (CSV)">Import Hospital CSV</button>
       <button class="btn sm" id="importBtn" data-i18n="import" title="JSON network, or areas.csv and roads.csv together">Import</button>
       <details class="menu" id="exportMenu"><summary class="btn sm" data-i18n="export">Export ▾</summary>
         <div class="menu-list"><button id="exportNet" data-i18n="export_json">Network (JSON)</button><button id="exportCsv" data-i18n="export_csv">Areas and roads (CSV)</button></div></details>
@@ -22,6 +25,7 @@
       <select id="lang" class="langsel" data-i18n-title="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
       <button class="btn sm iconbtn" id="themeBtn" data-i18n-title="theme">◐</button>
       <input type="file" id="importFile" accept=".json,.csv,application/json,text/csv" multiple hidden>
+      <input type="file" id="importCsvFile" accept=".csv,text/csv" hidden>
     </div>
   </header>
   <div class="tabsbar" id="tabs">
@@ -39,8 +43,13 @@
   <div class="body">
     <aside class="side">
       <div class="side-scroll">
-        <div class="sect" style="margin-top:12px" data-i18n="sect_region">Region</div>
-        <div class="fld"><label><span data-i18n="dataset">Dataset</span></label><select id="dataset"></select></div>
+        <div class="sect" style="margin-top:12px" data-i18n="sect_region">Region &amp; Hospital Data</div>
+        <div class="fld"><label><span data-i18n="dataset">Dataset</span></label><select id="dataset"></select>
+          <div class="small" style="margin-top:5px;display:flex;justify-content:space-between;align-items:center">
+            <span id="datasetMeta"></span>
+            <button type="button" id="sampleCsvBtn" style="color:var(--primary);font-weight:600;font-size:11.5px;text-decoration:underline">Sample Hospital CSV</button>
+          </div>
+        </div>
         <div id="genBox" style="display:none">
           <div class="fld"><label><span data-i18n="areas">Areas</span> <b id="v_genN">30</b></label><input type="range" id="genN" min="8" max="70" value="30"></div>
           <div class="fld"><label><span data-i18n="random_seed">Random seed</span> <b id="v_genSeed">1</b></label><input type="range" id="genSeed" min="1" max="50" value="1"></div>
@@ -55,6 +64,7 @@
 
         <div class="sect" data-i18n="sect_vaccine">Vaccine supply</div>
         <div class="fld"><label><span data-i18n="budget">Doses available (% of population)</span> <b id="v_budget_pct"></b></label><input type="range" id="budget_pct" min="0.02" max="0.6" step="0.01" value="0.25"></div>
+        <div class="fld"><label>Exact total doses fixed <b id="v_exact_doses" class="mono"></b></label><input type="number" id="exact_doses" min="1000" step="10000" placeholder="e.g. 2500000"></div>
         <div class="fld"><label><span data-i18n="efficacy">Vaccine efficacy</span> <b id="v_efficacy"></b></label><input type="range" id="efficacy" min="0.3" max="1" step="0.01" value="0.85"></div>
         <div class="fld"><label><span data-i18n="coverage">Coverage ceiling per area</span> <b id="v_max_coverage"></b></label><input type="range" id="max_coverage" min="0.2" max="1" step="0.05" value="0.85"></div>
 
@@ -90,6 +100,7 @@
 <script src="/static/js/visualizer.js"></script>
 <script src="/static/js/risk.js"></script>
 <script src="/static/js/scenarios.js"></script>
+<script src="/static/js/hospital_report.js"></script>
 <script src="/static/js/app.js"></script>
 </body>
 </html>
