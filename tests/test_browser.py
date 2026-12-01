@@ -57,8 +57,10 @@ def page(base_url, errors):
 
 
 def wait_ready(page):
-    page.wait_for_function("() => window.S && S.data && document.querySelector('#run') && !document.querySelector('#run').disabled",
-                           timeout=60_000)
+    # app.js declares `const S` at top level, which is a global binding but NOT a property of
+    # window, so test for `S` itself rather than `window.S`
+    page.wait_for_function("() => typeof S !== 'undefined' && S.data && document.querySelector('#run')"
+                           " && !document.querySelector('#run').disabled", timeout=60_000)
 
 
 def test_every_tab_renders_without_errors(page, errors, base_url):
