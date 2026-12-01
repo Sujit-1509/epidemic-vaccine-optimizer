@@ -1,0 +1,722 @@
+{
+  "name": "India, states and union territories (estimated roads)",
+  "geo": true,
+  "warehouses": [
+    "DL",
+    "MH",
+    "TG",
+    "WB"
+  ],
+  "areas": [
+    {
+      "id": "UP",
+      "name": "Uttar Pradesh",
+      "population": 199812341,
+      "risk": 0.65,
+      "doses_required": 3996,
+      "x": 80.95,
+      "y": 26.85
+    },
+    {
+      "id": "MH",
+      "name": "Maharashtra (Depot)",
+      "population": 112374333,
+      "risk": 0.75,
+      "doses_required": 0,
+      "x": 72.88,
+      "y": 19.08
+    },
+    {
+      "id": "BR",
+      "name": "Bihar",
+      "population": 104099452,
+      "risk": 0.6,
+      "doses_required": 2082,
+      "x": 85.14,
+      "y": 25.59
+    },
+    {
+      "id": "WB",
+      "name": "West Bengal (Depot)",
+      "population": 91276115,
+      "risk": 0.65,
+      "doses_required": 0,
+      "x": 88.36,
+      "y": 22.57
+    },
+    {
+      "id": "MP",
+      "name": "Madhya Pradesh",
+      "population": 72626809,
+      "risk": 0.45,
+      "doses_required": 1453,
+      "x": 77.41,
+      "y": 23.26
+    },
+    {
+      "id": "TN",
+      "name": "Tamil Nadu",
+      "population": 72147030,
+      "risk": 0.6,
+      "doses_required": 1443,
+      "x": 80.27,
+      "y": 13.08
+    },
+    {
+      "id": "RJ",
+      "name": "Rajasthan",
+      "population": 68548437,
+      "risk": 0.45,
+      "doses_required": 1371,
+      "x": 75.79,
+      "y": 26.91
+    },
+    {
+      "id": "KA",
+      "name": "Karnataka",
+      "population": 61095297,
+      "risk": 0.6,
+      "doses_required": 1222,
+      "x": 77.59,
+      "y": 12.97
+    },
+    {
+      "id": "GJ",
+      "name": "Gujarat",
+      "population": 60439692,
+      "risk": 0.6,
+      "doses_required": 1209,
+      "x": 72.65,
+      "y": 23.22
+    },
+    {
+      "id": "AP",
+      "name": "Andhra Pradesh",
+      "population": 49386799,
+      "risk": 0.5,
+      "doses_required": 988,
+      "x": 80.52,
+      "y": 16.51
+    },
+    {
+      "id": "OD",
+      "name": "Odisha",
+      "population": 41974218,
+      "risk": 0.4,
+      "doses_required": 839,
+      "x": 85.82,
+      "y": 20.3
+    },
+    {
+      "id": "TG",
+      "name": "Telangana (Depot)",
+      "population": 35003674,
+      "risk": 0.55,
+      "doses_required": 0,
+      "x": 78.49,
+      "y": 17.39
+    },
+    {
+      "id": "KL",
+      "name": "Kerala",
+      "population": 33406061,
+      "risk": 0.7,
+      "doses_required": 668,
+      "x": 76.94,
+      "y": 8.52
+    },
+    {
+      "id": "JH",
+      "name": "Jharkhand",
+      "population": 32988134,
+      "risk": 0.4,
+      "doses_required": 660,
+      "x": 85.31,
+      "y": 23.34
+    },
+    {
+      "id": "AS",
+      "name": "Assam",
+      "population": 31205576,
+      "risk": 0.45,
+      "doses_required": 624,
+      "x": 91.79,
+      "y": 26.14
+    },
+    {
+      "id": "PB",
+      "name": "Punjab",
+      "population": 27743338,
+      "risk": 0.55,
+      "doses_required": 555,
+      "x": 75.85,
+      "y": 30.9
+    },
+    {
+      "id": "CG",
+      "name": "Chhattisgarh",
+      "population": 25545198,
+      "risk": 0.35,
+      "doses_required": 511,
+      "x": 81.63,
+      "y": 21.25
+    },
+    {
+      "id": "HR",
+      "name": "Haryana",
+      "population": 25351462,
+      "risk": 0.55,
+      "doses_required": 507,
+      "x": 76.09,
+      "y": 29.06
+    },
+    {
+      "id": "DL",
+      "name": "Delhi (Depot)",
+      "population": 16787941,
+      "risk": 0.85,
+      "doses_required": 0,
+      "x": 77.21,
+      "y": 28.61
+    },
+    {
+      "id": "JK",
+      "name": "Jammu and Kashmir",
+      "population": 12267032,
+      "risk": 0.35,
+      "doses_required": 245,
+      "x": 74.8,
+      "y": 34.08
+    },
+    {
+      "id": "UK",
+      "name": "Uttarakhand",
+      "population": 10086292,
+      "risk": 0.35,
+      "doses_required": 202,
+      "x": 78.03,
+      "y": 30.32
+    },
+    {
+      "id": "HP",
+      "name": "Himachal Pradesh",
+      "population": 6864602,
+      "risk": 0.3,
+      "doses_required": 137,
+      "x": 77.17,
+      "y": 31.1
+    },
+    {
+      "id": "TR",
+      "name": "Tripura",
+      "population": 3673917,
+      "risk": 0.35,
+      "doses_required": 73,
+      "x": 91.29,
+      "y": 23.83
+    },
+    {
+      "id": "ML",
+      "name": "Meghalaya",
+      "population": 2966889,
+      "risk": 0.3,
+      "doses_required": 59,
+      "x": 91.89,
+      "y": 25.58
+    },
+    {
+      "id": "MN",
+      "name": "Manipur",
+      "population": 2855794,
+      "risk": 0.3,
+      "doses_required": 57,
+      "x": 93.94,
+      "y": 24.82
+    },
+    {
+      "id": "NL",
+      "name": "Nagaland",
+      "population": 1978502,
+      "risk": 0.3,
+      "doses_required": 40,
+      "x": 94.11,
+      "y": 25.67
+    },
+    {
+      "id": "GA",
+      "name": "Goa",
+      "population": 1458545,
+      "risk": 0.55,
+      "doses_required": 29,
+      "x": 73.83,
+      "y": 15.49
+    },
+    {
+      "id": "AR",
+      "name": "Arunachal Pradesh",
+      "population": 1383727,
+      "risk": 0.25,
+      "doses_required": 28,
+      "x": 93.61,
+      "y": 27.08
+    },
+    {
+      "id": "PY",
+      "name": "Puducherry",
+      "population": 1247953,
+      "risk": 0.55,
+      "doses_required": 25,
+      "x": 79.81,
+      "y": 11.94
+    },
+    {
+      "id": "MZ",
+      "name": "Mizoram",
+      "population": 1097206,
+      "risk": 0.25,
+      "doses_required": 22,
+      "x": 92.72,
+      "y": 23.73
+    },
+    {
+      "id": "CH",
+      "name": "Chandigarh",
+      "population": 1055450,
+      "risk": 0.7,
+      "doses_required": 21,
+      "x": 76.78,
+      "y": 30.73
+    },
+    {
+      "id": "SK",
+      "name": "Sikkim",
+      "population": 610577,
+      "risk": 0.25,
+      "doses_required": 12,
+      "x": 88.61,
+      "y": 27.33
+    },
+    {
+      "id": "DN",
+      "name": "Dadra and Nagar Haveli and Daman and Diu",
+      "population": 585764,
+      "risk": 0.45,
+      "doses_required": 12,
+      "x": 72.83,
+      "y": 20.42
+    },
+    {
+      "id": "AN",
+      "name": "Andaman and Nicobar Islands",
+      "population": 380581,
+      "risk": 0.3,
+      "doses_required": 8,
+      "x": 92.73,
+      "y": 11.62
+    },
+    {
+      "id": "LA",
+      "name": "Ladakh",
+      "population": 274289,
+      "risk": 0.2,
+      "doses_required": 5,
+      "x": 77.58,
+      "y": 34.15
+    },
+    {
+      "id": "LD",
+      "name": "Lakshadweep",
+      "population": 64473,
+      "risk": 0.25,
+      "doses_required": 1,
+      "x": 72.64,
+      "y": 10.57
+    }
+  ],
+  "roads": [
+    {
+      "u": "AP",
+      "v": "KA",
+      "distance_km": 655,
+      "capacity": 1245
+    },
+    {
+      "u": "AP",
+      "v": "TG",
+      "distance_km": 308,
+      "capacity": 885
+    },
+    {
+      "u": "AP",
+      "v": "TN",
+      "distance_km": 497,
+      "capacity": 1245
+    },
+    {
+      "u": "AR",
+      "v": "AS",
+      "distance_km": 272,
+      "capacity": 45
+    },
+    {
+      "u": "AR",
+      "v": "ML",
+      "distance_km": 311,
+      "capacity": 45
+    },
+    {
+      "u": "AR",
+      "v": "NL",
+      "distance_km": 214,
+      "capacity": 45
+    },
+    {
+      "u": "AS",
+      "v": "ML",
+      "distance_km": 82,
+      "capacity": 84
+    },
+    {
+      "u": "AS",
+      "v": "NL",
+      "distance_km": 309,
+      "capacity": 59
+    },
+    {
+      "u": "AS",
+      "v": "SK",
+      "distance_km": 445,
+      "capacity": 25
+    },
+    {
+      "u": "AS",
+      "v": "TR",
+      "distance_km": 340,
+      "capacity": 102
+    },
+    {
+      "u": "BR",
+      "v": "JH",
+      "distance_km": 326,
+      "capacity": 835
+    },
+    {
+      "u": "BR",
+      "v": "SK",
+      "distance_km": 515,
+      "capacity": 25
+    },
+    {
+      "u": "BR",
+      "v": "UP",
+      "distance_km": 573,
+      "capacity": 2612
+    },
+    {
+      "u": "CG",
+      "v": "JH",
+      "distance_km": 577,
+      "capacity": 649
+    },
+    {
+      "u": "CG",
+      "v": "MP",
+      "distance_km": 635,
+      "capacity": 649
+    },
+    {
+      "u": "CG",
+      "v": "OD",
+      "distance_km": 583,
+      "capacity": 649
+    },
+    {
+      "u": "CH",
+      "v": "HP",
+      "distance_km": 72,
+      "capacity": 36
+    },
+    {
+      "u": "CH",
+      "v": "HR",
+      "distance_km": 256,
+      "capacity": 36
+    },
+    {
+      "u": "CH",
+      "v": "LA",
+      "distance_km": 504,
+      "capacity": 17
+    },
+    {
+      "u": "CH",
+      "v": "PB",
+      "distance_km": 118,
+      "capacity": 36
+    },
+    {
+      "u": "CH",
+      "v": "RJ",
+      "distance_km": 566,
+      "capacity": 36
+    },
+    {
+      "u": "CH",
+      "v": "UK",
+      "distance_km": 167,
+      "capacity": 36
+    },
+    {
+      "u": "DL",
+      "v": "HR",
+      "distance_km": 156,
+      "capacity": 430
+    },
+    {
+      "u": "DL",
+      "v": "RJ",
+      "distance_km": 306,
+      "capacity": 430
+    },
+    {
+      "u": "DL",
+      "v": "UK",
+      "distance_km": 268,
+      "capacity": 262
+    },
+    {
+      "u": "DL",
+      "v": "UP",
+      "distance_km": 542,
+      "capacity": 430
+    },
+    {
+      "u": "DN",
+      "v": "GA",
+      "distance_km": 726,
+      "capacity": 25
+    },
+    {
+      "u": "DN",
+      "v": "GJ",
+      "distance_km": 405,
+      "capacity": 25
+    },
+    {
+      "u": "DN",
+      "v": "MH",
+      "distance_km": 194,
+      "capacity": 25
+    },
+    {
+      "u": "GA",
+      "v": "KA",
+      "distance_km": 640,
+      "capacity": 46
+    },
+    {
+      "u": "GA",
+      "v": "MH",
+      "distance_km": 535,
+      "capacity": 46
+    },
+    {
+      "u": "GA",
+      "v": "TG",
+      "distance_km": 702,
+      "capacity": 46
+    },
+    {
+      "u": "GJ",
+      "v": "MH",
+      "distance_km": 599,
+      "capacity": 1521
+    },
+    {
+      "u": "GJ",
+      "v": "MP",
+      "distance_km": 632,
+      "capacity": 1521
+    },
+    {
+      "u": "HP",
+      "v": "JK",
+      "distance_km": 518,
+      "capacity": 182
+    },
+    {
+      "u": "HP",
+      "v": "LA",
+      "distance_km": 444,
+      "capacity": 17
+    },
+    {
+      "u": "HP",
+      "v": "PB",
+      "distance_km": 166,
+      "capacity": 182
+    },
+    {
+      "u": "HP",
+      "v": "UK",
+      "distance_km": 155,
+      "capacity": 182
+    },
+    {
+      "u": "HR",
+      "v": "PB",
+      "distance_km": 268,
+      "capacity": 644
+    },
+    {
+      "u": "HR",
+      "v": "RJ",
+      "distance_km": 313,
+      "capacity": 644
+    },
+    {
+      "u": "JH",
+      "v": "OD",
+      "distance_km": 445,
+      "capacity": 835
+    },
+    {
+      "u": "JH",
+      "v": "WB",
+      "distance_km": 421,
+      "capacity": 835
+    },
+    {
+      "u": "JK",
+      "v": "LA",
+      "distance_km": 333,
+      "capacity": 17
+    },
+    {
+      "u": "JK",
+      "v": "PB",
+      "distance_km": 477,
+      "capacity": 317
+    },
+    {
+      "u": "KA",
+      "v": "KL",
+      "distance_km": 650,
+      "capacity": 845
+    },
+    {
+      "u": "KA",
+      "v": "PY",
+      "distance_km": 347,
+      "capacity": 41
+    },
+    {
+      "u": "KA",
+      "v": "TG",
+      "distance_km": 651,
+      "capacity": 885
+    },
+    {
+      "u": "KA",
+      "v": "TN",
+      "distance_km": 378,
+      "capacity": 1537
+    },
+    {
+      "u": "KL",
+      "v": "PY",
+      "distance_km": 641,
+      "capacity": 41
+    },
+    {
+      "u": "KL",
+      "v": "TN",
+      "distance_km": 811,
+      "capacity": 845
+    },
+    {
+      "u": "ML",
+      "v": "MN",
+      "distance_km": 290,
+      "capacity": 81
+    },
+    {
+      "u": "ML",
+      "v": "MZ",
+      "distance_km": 289,
+      "capacity": 37
+    },
+    {
+      "u": "ML",
+      "v": "NL",
+      "distance_km": 290,
+      "capacity": 59
+    },
+    {
+      "u": "ML",
+      "v": "SK",
+      "distance_km": 494,
+      "capacity": 25
+    },
+    {
+      "u": "ML",
+      "v": "TR",
+      "distance_km": 265,
+      "capacity": 84
+    },
+    {
+      "u": "MN",
+      "v": "MZ",
+      "distance_km": 225,
+      "capacity": 37
+    },
+    {
+      "u": "MN",
+      "v": "NL",
+      "distance_km": 125,
+      "capacity": 59
+    },
+    {
+      "u": "MP",
+      "v": "RJ",
+      "distance_km": 569,
+      "capacity": 1724
+    },
+    {
+      "u": "MZ",
+      "v": "TR",
+      "distance_km": 190,
+      "capacity": 37
+    },
+    {
+      "u": "OD",
+      "v": "WB",
+      "distance_km": 474,
+      "capacity": 1059
+    },
+    {
+      "u": "PY",
+      "v": "TN",
+      "distance_km": 177,
+      "capacity": 41
+    },
+    {
+      "u": "TG",
+      "v": "TN",
+      "distance_km": 671,
+      "capacity": 885
+    },
+    {
+      "u": "TR",
+      "v": "WB",
+      "distance_km": 430,
+      "capacity": 102
+    },
+    {
+      "u": "UK",
+      "v": "UP",
+      "distance_km": 624,
+      "capacity": 262
+    }
+  ]
+}
