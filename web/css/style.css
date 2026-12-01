@@ -179,3 +179,42 @@ section.sec.alt{background:var(--surface)}
 .viztable td.vizcur{background:#f6c58f;font-weight:700}
 .viztable td.vizfrom{background:#d9e6f5}
 .viztable tr.vizchosen td:first-child{background:#dcefe0}
+
+/* header: export menu, language picker, theme toggle */
+.menu{position:relative}
+.menu summary{list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu-list{position:absolute;right:0;top:calc(100% + 4px);min-width:210px;padding:4px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-2);border-radius:6px;box-shadow:0 8px 24px rgba(10,20,35,.18);z-index:1500}
+.menu-list button{background:none;border:0;text-align:left;padding:8px 10px;border-radius:4px;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.menu-list button:hover{background:var(--surface-2)}
+.hdr select.langsel{width:auto;padding:5px 8px;font-size:12px}
+.iconbtn{min-width:32px;justify-content:center;font-size:15px;line-height:1}
+
+/* dark theme */
+[data-theme=dark]{color-scheme:dark;
+  --bg:#0f1318; --surface:#171c23; --surface-2:#1e242d; --line:#2a323d; --line-2:#3a4452;
+  --text:#e4e8ee; --text-2:#c0c8d2; --muted:#94a0ae; --faint:#6c7887;
+  --primary:#78a6e6; --primary-d:#9bbdf0; --primary-soft:#1b2738;
+  --ok:#6cc39a; --ok-soft:#16281f; --warn:#e3b05c; --warn-soft:#2b2214; --bad:#ef8a7c; --bad-soft:#2d1814}
+[data-theme=dark] .btn.primary{color:#0f1318}
+[data-theme=dark] .chart svg text{fill:var(--text-2)!important}
+[data-theme=dark] .chart svg rect[fill="#eceff3"]{fill:#2a323d}
+[data-theme=dark] .vizlab{stroke:var(--surface)}
+[data-theme=dark] .viztable td.vizcur,[data-theme=dark] .viztable td.vizfrom,[data-theme=dark] .viztable tr.vizchosen td:first-child{color:#111}
+[data-theme=dark] .tip{box-shadow:0 4px 14px rgba(0,0,0,.5)}
+
+/* phones */
+@media(max-width:780px){
+  .app{grid-template-rows:auto auto 1fr}
+  .hdr{flex-wrap:wrap;gap:8px;padding:8px 12px}
+  .hdr .r{flex-wrap:wrap;gap:6px}
+  .hdr .status{display:none}
+  .tabsbar{padding:0 8px}
+  .main{padding:12px}
+  .panel{padding:12px}
+  .stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .vizbar{gap:10px}
+  .tablewrap{overflow-x:auto}
+}
+.leaf.offline{background:var(--surface-2)}
+.offline-note{position:absolute;right:10px;top:10px;z-index:1000;max-width:280px;font-size:11.5px;color:var(--text-2);background:var(--surface);border:1px solid var(--line);padding:6px 9px;border-radius:4px}

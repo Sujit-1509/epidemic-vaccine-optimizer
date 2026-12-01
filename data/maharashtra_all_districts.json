@@ -1,0 +1,727 @@
+{
+  "name": "Maharashtra, all 36 districts (estimated roads)",
+  "geo": true,
+  "warehouses": [
+    "AUR",
+    "NAG",
+    "PUN"
+  ],
+  "areas": [
+    {
+      "id": "MUC",
+      "name": "Mumbai City",
+      "population": 3085411,
+      "risk": 0.85,
+      "doses_required": 62,
+      "x": 72.83,
+      "y": 18.94
+    },
+    {
+      "id": "MUS",
+      "name": "Mumbai Suburban",
+      "population": 9356962,
+      "risk": 0.85,
+      "doses_required": 187,
+      "x": 72.89,
+      "y": 19.13
+    },
+    {
+      "id": "THA",
+      "name": "Thane",
+      "population": 8070032,
+      "risk": 0.75,
+      "doses_required": 161,
+      "x": 72.97,
+      "y": 19.2
+    },
+    {
+      "id": "PAL",
+      "name": "Palghar",
+      "population": 2990116,
+      "risk": 0.5,
+      "doses_required": 60,
+      "x": 72.77,
+      "y": 19.7
+    },
+    {
+      "id": "RAI",
+      "name": "Raigad",
+      "population": 2634200,
+      "risk": 0.48,
+      "doses_required": 53,
+      "x": 72.87,
+      "y": 18.64
+    },
+    {
+      "id": "RAT",
+      "name": "Ratnagiri",
+      "population": 1615069,
+      "risk": 0.3,
+      "doses_required": 32,
+      "x": 73.3,
+      "y": 16.99
+    },
+    {
+      "id": "SIN",
+      "name": "Sindhudurg",
+      "population": 849651,
+      "risk": 0.25,
+      "doses_required": 17,
+      "x": 73.68,
+      "y": 16.12
+    },
+    {
+      "id": "PUN",
+      "name": "Pune (Depot)",
+      "population": 9429408,
+      "risk": 0.7,
+      "doses_required": 0,
+      "x": 73.86,
+      "y": 18.52
+    },
+    {
+      "id": "SAT",
+      "name": "Satara",
+      "population": 3003741,
+      "risk": 0.35,
+      "doses_required": 60,
+      "x": 74.0,
+      "y": 17.68
+    },
+    {
+      "id": "SAN",
+      "name": "Sangli",
+      "population": 2822143,
+      "risk": 0.38,
+      "doses_required": 56,
+      "x": 74.58,
+      "y": 16.85
+    },
+    {
+      "id": "KOL",
+      "name": "Kolhapur",
+      "population": 3876001,
+      "risk": 0.4,
+      "doses_required": 78,
+      "x": 74.24,
+      "y": 16.7
+    },
+    {
+      "id": "SOL",
+      "name": "Solapur",
+      "population": 4317756,
+      "risk": 0.45,
+      "doses_required": 86,
+      "x": 75.91,
+      "y": 17.66
+    },
+    {
+      "id": "AHM",
+      "name": "Ahmednagar",
+      "population": 4543159,
+      "risk": 0.45,
+      "doses_required": 91,
+      "x": 74.74,
+      "y": 19.09
+    },
+    {
+      "id": "NAS",
+      "name": "Nashik",
+      "population": 6107187,
+      "risk": 0.55,
+      "doses_required": 122,
+      "x": 73.79,
+      "y": 20.0
+    },
+    {
+      "id": "DHU",
+      "name": "Dhule",
+      "population": 2050862,
+      "risk": 0.4,
+      "doses_required": 41,
+      "x": 74.77,
+      "y": 20.9
+    },
+    {
+      "id": "NDB",
+      "name": "Nandurbar",
+      "population": 1648295,
+      "risk": 0.35,
+      "doses_required": 33,
+      "x": 74.24,
+      "y": 21.37
+    },
+    {
+      "id": "JAL",
+      "name": "Jalgaon",
+      "population": 4229917,
+      "risk": 0.45,
+      "doses_required": 85,
+      "x": 75.56,
+      "y": 21.0
+    },
+    {
+      "id": "AUR",
+      "name": "Aurangabad (Depot)",
+      "population": 3701282,
+      "risk": 0.6,
+      "doses_required": 0,
+      "x": 75.34,
+      "y": 19.88
+    },
+    {
+      "id": "JLN",
+      "name": "Jalna",
+      "population": 1959046,
+      "risk": 0.4,
+      "doses_required": 39,
+      "x": 75.88,
+      "y": 19.84
+    },
+    {
+      "id": "BEE",
+      "name": "Beed",
+      "population": 2585049,
+      "risk": 0.4,
+      "doses_required": 52,
+      "x": 75.76,
+      "y": 18.99
+    },
+    {
+      "id": "OSM",
+      "name": "Osmanabad",
+      "population": 1657576,
+      "risk": 0.38,
+      "doses_required": 33,
+      "x": 76.04,
+      "y": 18.18
+    },
+    {
+      "id": "LAT",
+      "name": "Latur",
+      "population": 2454196,
+      "risk": 0.45,
+      "doses_required": 49,
+      "x": 76.56,
+      "y": 18.4
+    },
+    {
+      "id": "PAR",
+      "name": "Parbhani",
+      "population": 1836086,
+      "risk": 0.4,
+      "doses_required": 37,
+      "x": 76.77,
+      "y": 19.27
+    },
+    {
+      "id": "HIN",
+      "name": "Hingoli",
+      "population": 1177345,
+      "risk": 0.35,
+      "doses_required": 24,
+      "x": 77.15,
+      "y": 19.72
+    },
+    {
+      "id": "NAN",
+      "name": "Nanded",
+      "population": 3361292,
+      "risk": 0.42,
+      "doses_required": 67,
+      "x": 77.32,
+      "y": 19.15
+    },
+    {
+      "id": "BUL",
+      "name": "Buldhana",
+      "population": 2586258,
+      "risk": 0.38,
+      "doses_required": 52,
+      "x": 76.18,
+      "y": 20.53
+    },
+    {
+      "id": "AKO",
+      "name": "Akola",
+      "population": 1813906,
+      "risk": 0.5,
+      "doses_required": 36,
+      "x": 77.0,
+      "y": 20.7
+    },
+    {
+      "id": "WAS",
+      "name": "Washim",
+      "population": 1197160,
+      "risk": 0.35,
+      "doses_required": 24,
+      "x": 77.13,
+      "y": 20.11
+    },
+    {
+      "id": "AMR",
+      "name": "Amravati",
+      "population": 2888445,
+      "risk": 0.48,
+      "doses_required": 58,
+      "x": 77.75,
+      "y": 20.93
+    },
+    {
+      "id": "YAV",
+      "name": "Yavatmal",
+      "population": 2772348,
+      "risk": 0.4,
+      "doses_required": 55,
+      "x": 78.12,
+      "y": 20.39
+    },
+    {
+      "id": "WAR",
+      "name": "Wardha",
+      "population": 1300774,
+      "risk": 0.38,
+      "doses_required": 26,
+      "x": 78.6,
+      "y": 20.74
+    },
+    {
+      "id": "NAG",
+      "name": "Nagpur (Depot)",
+      "population": 4653570,
+      "risk": 0.6,
+      "doses_required": 0,
+      "x": 79.09,
+      "y": 21.15
+    },
+    {
+      "id": "BHA",
+      "name": "Bhandara",
+      "population": 1200334,
+      "risk": 0.35,
+      "doses_required": 24,
+      "x": 79.65,
+      "y": 21.17
+    },
+    {
+      "id": "GON",
+      "name": "Gondia",
+      "population": 1322507,
+      "risk": 0.35,
+      "doses_required": 26,
+      "x": 80.2,
+      "y": 21.46
+    },
+    {
+      "id": "CHA",
+      "name": "Chandrapur",
+      "population": 2204307,
+      "risk": 0.4,
+      "doses_required": 44,
+      "x": 79.3,
+      "y": 19.95
+    },
+    {
+      "id": "GAD",
+      "name": "Gadchiroli",
+      "population": 1072942,
+      "risk": 0.3,
+      "doses_required": 21,
+      "x": 80.0,
+      "y": 20.18
+    }
+  ],
+  "roads": [
+    {
+      "u": "AHM",
+      "v": "AUR",
+      "distance_km": 140,
+      "capacity": 103
+    },
+    {
+      "u": "AHM",
+      "v": "BEE",
+      "distance_km": 140,
+      "capacity": 75
+    },
+    {
+      "u": "AHM",
+      "v": "PUN",
+      "distance_km": 146,
+      "capacity": 124
+    },
+    {
+      "u": "AKO",
+      "v": "AMR",
+      "distance_km": 107,
+      "capacity": 55
+    },
+    {
+      "u": "AKO",
+      "v": "BUL",
+      "distance_km": 114,
+      "capacity": 55
+    },
+    {
+      "u": "AKO",
+      "v": "WAS",
+      "distance_km": 87,
+      "capacity": 40
+    },
+    {
+      "u": "AMR",
+      "v": "WAR",
+      "distance_km": 118,
+      "capacity": 43
+    },
+    {
+      "u": "AMR",
+      "v": "YAV",
+      "distance_km": 93,
+      "capacity": 79
+    },
+    {
+      "u": "AUR",
+      "v": "BEE",
+      "distance_km": 141,
+      "capacity": 75
+    },
+    {
+      "u": "AUR",
+      "v": "DHU",
+      "distance_km": 166,
+      "capacity": 61
+    },
+    {
+      "u": "AUR",
+      "v": "JAL",
+      "distance_km": 165,
+      "capacity": 103
+    },
+    {
+      "u": "AUR",
+      "v": "JLN",
+      "distance_km": 74,
+      "capacity": 59
+    },
+    {
+      "u": "BEE",
+      "v": "JLN",
+      "distance_km": 124,
+      "capacity": 59
+    },
+    {
+      "u": "BEE",
+      "v": "LAT",
+      "distance_km": 139,
+      "capacity": 71
+    },
+    {
+      "u": "BEE",
+      "v": "OSM",
+      "distance_km": 123,
+      "capacity": 51
+    },
+    {
+      "u": "BEE",
+      "v": "SOL",
+      "distance_km": 193,
+      "capacity": 75
+    },
+    {
+      "u": "BHA",
+      "v": "GAD",
+      "distance_km": 151,
+      "capacity": 37
+    },
+    {
+      "u": "BHA",
+      "v": "GON",
+      "distance_km": 85,
+      "capacity": 40
+    },
+    {
+      "u": "BHA",
+      "v": "NAG",
+      "distance_km": 76,
+      "capacity": 40
+    },
+    {
+      "u": "BUL",
+      "v": "JAL",
+      "distance_km": 108,
+      "capacity": 75
+    },
+    {
+      "u": "BUL",
+      "v": "JLN",
+      "distance_km": 108,
+      "capacity": 59
+    },
+    {
+      "u": "CHA",
+      "v": "GAD",
+      "distance_km": 101,
+      "capacity": 37
+    },
+    {
+      "u": "CHA",
+      "v": "WAR",
+      "distance_km": 148,
+      "capacity": 43
+    },
+    {
+      "u": "CHA",
+      "v": "YAV",
+      "distance_km": 172,
+      "capacity": 65
+    },
+    {
+      "u": "DHU",
+      "v": "JAL",
+      "distance_km": 108,
+      "capacity": 61
+    },
+    {
+      "u": "DHU",
+      "v": "NDB",
+      "distance_km": 99,
+      "capacity": 51
+    },
+    {
+      "u": "GAD",
+      "v": "GON",
+      "distance_km": 187,
+      "capacity": 37
+    },
+    {
+      "u": "GAD",
+      "v": "NAG",
+      "distance_km": 187,
+      "capacity": 37
+    },
+    {
+      "u": "GON",
+      "v": "NAG",
+      "distance_km": 156,
+      "capacity": 43
+    },
+    {
+      "u": "HIN",
+      "v": "NAN",
+      "distance_km": 86,
+      "capacity": 39
+    },
+    {
+      "u": "HIN",
+      "v": "PAR",
+      "distance_km": 83,
+      "capacity": 39
+    },
+    {
+      "u": "HIN",
+      "v": "WAS",
+      "distance_km": 56,
+      "capacity": 39
+    },
+    {
+      "u": "JAL",
+      "v": "NDB",
+      "distance_km": 186,
+      "capacity": 51
+    },
+    {
+      "u": "KOL",
+      "v": "RAT",
+      "distance_km": 137,
+      "capacity": 50
+    },
+    {
+      "u": "KOL",
+      "v": "SAN",
+      "distance_km": 52,
+      "capacity": 81
+    },
+    {
+      "u": "KOL",
+      "v": "SIN",
+      "distance_km": 114,
+      "capacity": 31
+    },
+    {
+      "u": "LAT",
+      "v": "OSM",
+      "distance_km": 78,
+      "capacity": 51
+    },
+    {
+      "u": "LAT",
+      "v": "PAR",
+      "distance_km": 129,
+      "capacity": 56
+    },
+    {
+      "u": "LAT",
+      "v": "SOL",
+      "distance_km": 139,
+      "capacity": 71
+    },
+    {
+      "u": "MUC",
+      "v": "MUS",
+      "distance_km": 29,
+      "capacity": 87
+    },
+    {
+      "u": "MUC",
+      "v": "PAL",
+      "distance_km": 110,
+      "capacity": 85
+    },
+    {
+      "u": "MUC",
+      "v": "RAI",
+      "distance_km": 44,
+      "capacity": 76
+    },
+    {
+      "u": "MUC",
+      "v": "THA",
+      "distance_km": 42,
+      "capacity": 87
+    },
+    {
+      "u": "MUS",
+      "v": "NAS",
+      "distance_km": 176,
+      "capacity": 163
+    },
+    {
+      "u": "MUS",
+      "v": "PAL",
+      "distance_km": 84,
+      "capacity": 85
+    },
+    {
+      "u": "MUS",
+      "v": "RAI",
+      "distance_km": 71,
+      "capacity": 76
+    },
+    {
+      "u": "MUS",
+      "v": "THA",
+      "distance_km": 15,
+      "capacity": 212
+    },
+    {
+      "u": "NAG",
+      "v": "WAR",
+      "distance_km": 89,
+      "capacity": 43
+    },
+    {
+      "u": "NAN",
+      "v": "PAR",
+      "distance_km": 77,
+      "capacity": 56
+    },
+    {
+      "u": "NAN",
+      "v": "WAS",
+      "distance_km": 141,
+      "capacity": 40
+    },
+    {
+      "u": "NAS",
+      "v": "NDB",
+      "distance_km": 207,
+      "capacity": 51
+    },
+    {
+      "u": "NAS",
+      "v": "PAL",
+      "distance_km": 145,
+      "capacity": 85
+    },
+    {
+      "u": "NAS",
+      "v": "THA",
+      "distance_km": 161,
+      "capacity": 163
+    },
+    {
+      "u": "OSM",
+      "v": "SOL",
+      "distance_km": 77,
+      "capacity": 51
+    },
+    {
+      "u": "PAL",
+      "v": "THA",
+      "distance_km": 77,
+      "capacity": 85
+    },
+    {
+      "u": "PAR",
+      "v": "WAS",
+      "distance_km": 131,
+      "capacity": 40
+    },
+    {
+      "u": "PUN",
+      "v": "RAI",
+      "distance_km": 137,
+      "capacity": 76
+    },
+    {
+      "u": "PUN",
+      "v": "SAT",
+      "distance_km": 123,
+      "capacity": 85
+    },
+    {
+      "u": "RAI",
+      "v": "THA",
+      "distance_km": 82,
+      "capacity": 76
+    },
+    {
+      "u": "RAT",
+      "v": "SAT",
+      "distance_km": 139,
+      "capacity": 50
+    },
+    {
+      "u": "RAT",
+      "v": "SIN",
+      "distance_km": 136,
+      "capacity": 31
+    },
+    {
+      "u": "SAN",
+      "v": "SAT",
+      "distance_km": 144,
+      "capacity": 81
+    },
+    {
+      "u": "SAN",
+      "v": "SIN",
+      "distance_km": 163,
+      "capacity": 31
+    },
+    {
+      "u": "WAR",
+      "v": "YAV",
+      "distance_km": 82,
+      "capacity": 43
+    },
+    {
+      "u": "WAS",
+      "v": "YAV",
+      "distance_km": 140,
+      "capacity": 40
+    }
+  ]
+}

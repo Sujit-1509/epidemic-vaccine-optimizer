@@ -18,5 +18,6 @@ def test_favicon_served():
 
 
 def test_static_assets_load():
-    for path in ("/static/css/style.css", "/static/js/app.js", "/static/js/map.js", "/static/js/visualizer.js", "/static/js/risk.js"):
+    for path in ("/static/css/style.css", "/static/js/app.js", "/static/js/map.js", "/static/js/visualizer.js", "/static/js/risk.js",
+                 "/static/js/scenarios.js", "/static/js/i18n.js", "/static/js/report.js"):
         assert client.get(path).status_code == 200

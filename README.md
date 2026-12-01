@@ -74,7 +74,15 @@ Python 3.11 and 3.13, Docker build) pass. Run `ruff check .` and `python -m pyte
 A light, report-style interface. Districts are drawn on a real map (Leaflet with OpenStreetMap tiles, needs internet;
 datasets without coordinates fall back to a schematic network). The **Action plan** tab gives a prioritised dispatch
 schedule (doses, route from depot, dispatch/first/last dose day, infection arrival, status) with CSV download and print.
-Use **Import network** / **Export network** to load your own areas and roads as JSON.
+**Import** loads your own network: a JSON file, or two spreadsheets chosen together (`areas.csv` with
+`id, name, population, risk, doses_required, x, y, warehouse` and `roads.csv` with `from, to, distance_km, capacity`).
+Problems are listed with their file and line number. **Export ▾** saves the current network as JSON or as those two
+CSV files, which double as a template. **Report (PDF)** opens a printable report (scenario, policies, action plan,
+containment, findings) to save as PDF from the browser's print dialog.
+
+The header also switches the interface language (English, हिन्दी, मराठी: tabs, controls and buttons; explanations stay
+in English, and the translations should be checked by a native speaker) and dark mode. Both choices are remembered.
+The layout works on phones. Without internet, the map drops its background tiles and keeps the areas and roads.
 
 ## Tabs
 
@@ -89,6 +97,9 @@ Use **Import network** / **Export network** to load your own areas and roads as 
 - **Risk & capacity:** Monte Carlo bands (P10–P90) for every policy and how often the optimizer wins, hospital beds
   needed vs available with max-flow transfers, deaths under different group priorities, vaccine products compared,
   factory speed vs campaign length, and calibration to an uploaded case CSV (or demo data).
+- **Scenarios:** save the current region and settings with their results, load one back, or compare up to four side
+  by side (settings that differ first, best value in each row highlighted). Stored in SQLite at
+  `instance/scenarios.db` (set `EPIROUTE_DB` to move it).
 - **Visualizer:** play, pause or step through BFS, Dijkstra, Kruskal, max flow and the knapsack DP table on the
   selected dataset.
 
@@ -101,11 +112,17 @@ left panel. A random region of up to 70 areas can be generated, or a network JSO
 - **Road:** distance (km) and capacity (thousand doses/day). Also drives mobility.
 - **Warehouses** are vaccine depots (flow sources). Datasets: `small_city` (9 wards, one cut-off cluster),
   `maharashtra_districts` (16 districts, approximate Census 2011 populations, made-up risk scores),
-  `kerala_districts` (14 districts, 3 depots, Census 2011 populations, illustrative risk scores), `large_region` (40 generated areas). `python -m data.build_datasets` regenerates them.
+  `kerala_districts` (14 districts, 3 depots, Census 2011 populations, illustrative risk scores), `large_region` (40 generated areas), `maharashtra_all_districts` (all 36 districts, 3 depots) and `india_states` (28
+  states and 8 union territories, 4 depots; Andaman & Nicobar and Lakshadweep have no road link). The last two use
+  approximate Census 2011 populations, illustrative risk scores and *estimated* roads (each area linked to its 3
+  nearest neighbours plus Kruskal links for connectivity; distance = straight line × 1.3).
+  `python -m data.build_datasets` regenerates them.
 
 ## API
 
-`GET /api/datasets` · `POST /api/network` · `POST /api/run` · `POST /api/lab` · `POST /api/trace` · `POST /api/model` · `POST /api/calibrate` · `POST /api/benchmark`.
+`GET /api/datasets` · `POST /api/network` · `POST /api/run` · `POST /api/lab` · `POST /api/trace` · `POST /api/model` · `POST /api/calibrate` · `POST /api/benchmark` ·
+`GET/POST /api/scenarios` · `GET /api/scenarios/compare?ids=1,2` · `GET/DELETE /api/scenarios/{id}` ·
+`POST /api/import/csv` · `POST /api/export/csv` · `GET /report`.
 `/api/run` accepts `{dataset | network | generate, scenario: {...}}`. `/api/trace` accepts the same network fields plus
 `algorithm` (`bfs`, `dijkstra`, `kruskal`, `max_flow`, `knapsack`) and an optional `start` area.
 `/api/model` takes `{..., scenario, model: {runs, spread, noise, elderly_share, worker_share, hospital: {...}}}`.

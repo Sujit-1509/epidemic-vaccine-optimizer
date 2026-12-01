@@ -37,8 +37,21 @@ class GeoMap {
     this.net = net;
     const L = window.L, el = this.host.querySelector(".leaf");
     this.map = L.map(el, { zoomControl: true, scrollWheelZoom: false, zoomSnap: 0.25 });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors", maxZoom: 14 }).addTo(this.map);
+    // offline fallback: if tiles keep failing and none has loaded, drop them and keep the
+    // districts and roads on a plain background instead of a grey grid of broken images
+    let loaded = 0, failed = 0;
+    tiles.on("tileload", () => { loaded++; });
+    tiles.on("tileerror", () => {
+      if (++failed >= 4 && !loaded && this.map && this.map.hasLayer(tiles)) {
+        this.map.removeLayer(tiles);
+        el.classList.add("offline");
+        const note = document.createElement("div"); note.className = "offline-note";
+        note.textContent = "Map tiles unavailable (offline?). Showing areas and roads without the background map.";
+        this.host.appendChild(note);
+      }
+    });
     this.maxPop = Math.max(...net.areas.map(a => a.population));
     this.byId = Object.fromEntries(net.areas.map(a => [a.id, a]));
     const ll = a => [a.y, a.x], small = net.areas.length <= 26;

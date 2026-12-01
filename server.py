@@ -7,7 +7,7 @@ from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from core import model_lab, service
+from core import csv_import, model_lab, scenario_store, service
 from core.scenario import Scenario
 from core.trace import build_trace
 
@@ -97,6 +97,72 @@ def benchmark(payload: dict = Body(default={})):
 
 
 # HEAD is allowed so uptime checks and `curl -I` get 200 instead of 405
+# ------------------------------------------------------------------ saved scenarios
+def _store(fn, *args):
+    try:
+        return fn(*args)
+    except KeyError:
+        raise HTTPException(404, "No saved scenario with that id")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/scenarios")
+def scenarios_list():
+    return scenario_store.list_all()
+
+
+@app.post("/api/scenarios")
+def scenarios_save(payload: dict = Body(default={})):
+    request = payload.get("request") or {}
+    if not isinstance(request, dict):
+        raise HTTPException(400, "request must be an object")
+    request = {k: request[k] for k in ("dataset", "network", "generate", "scenario") if k in request}
+    result = run(dict(request))
+    return _store(scenario_store.save, payload.get("name", ""), request, result)
+
+
+@app.get("/api/scenarios/compare")
+def scenarios_compare(ids: str = ""):
+    try:
+        id_list = [int(x) for x in ids.split(",") if x.strip()]
+    except ValueError:
+        raise HTTPException(400, "ids must be a comma-separated list of numbers")
+    return _store(scenario_store.compare, id_list)
+
+
+@app.get("/api/scenarios/{sid}")
+def scenarios_get(sid: int):
+    return _store(scenario_store.get, sid)
+
+
+@app.delete("/api/scenarios/{sid}")
+def scenarios_delete(sid: int):
+    _store(scenario_store.delete, sid)
+    return {"deleted": sid}
+
+
+# ------------------------------------------------------------------ spreadsheet import / export
+@app.post("/api/import/csv")
+def import_csv(payload: dict = Body(default={})):
+    try:
+        net = csv_import.parse(str(payload.get("areas_csv") or ""), str(payload.get("roads_csv") or ""),
+                               str(payload.get("name") or "Imported network")[:80])
+        service.validate_network(net)
+    except csv_import.CSVImportError as e:
+        return JSONResponse({"detail": str(e), "errors": e.errors}, status_code=400)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if len(net.areas) > service.MAX_AREAS or len(net.roads) > service.MAX_ROADS:
+        raise HTTPException(400, f"Networks are limited to {service.MAX_AREAS} areas and {service.MAX_ROADS} roads")
+    return {"network": net.to_dict()}
+
+
+@app.post("/api/export/csv")
+def export_csv(payload: dict = Body(default={})):
+    return csv_import.to_csv(_network(payload))
+
+
 @app.api_route("/", methods=["GET", "HEAD"])
 def landing():
     return FileResponse(WEB / "index.html")
@@ -105,6 +171,11 @@ def landing():
 @app.api_route("/app", methods=["GET", "HEAD"])
 def dashboard():
     return FileResponse(WEB / "app.html")
+
+
+@app.api_route("/report", methods=["GET", "HEAD"])
+def report():
+    return FileResponse(WEB / "report.html")
 
 
 # browsers request /favicon.ico on their own; serve the same icon the pages embed
@@ -123,7 +194,7 @@ app.mount("/static", StaticFiles(directory=WEB), name="static")
 @app.middleware("http")
 async def no_cache_static(request, call_next):
     resp = await call_next(request)
-    if request.url.path.startswith("/static") or request.url.path in ("/", "/app"):
+    if request.url.path.startswith("/static") or request.url.path in ("/", "/app", "/report"):
         resp.headers["Cache-Control"] = "no-store"
     return resp
 
